@@ -1,4 +1,4 @@
-import type { Leaf, TokenType } from './types';
+import type { Leaf, TokenType, TokenTree, ResolvedLeaf } from './types';
 import { SET_META } from './load';
 
 const PURE_REF = /^\{([^}]+)\}$/;
@@ -72,4 +72,36 @@ function resolveMap(raw: Record<string, Leaf>): Record<string, Leaf> {
 
   for (const path of Object.keys(raw)) resolvePath(path);
   return resolved;
+}
+
+/**
+ * Walk a token tree and resolve every leaf's references against the
+ * primitive map. Semantic tokens only ever reference primitives, so this
+ * cannot be circular even for colliding paths like `font-family.primary`.
+ */
+export function resolveTreeAgainstPrimitives(
+  tree: unknown,
+  primitiveMap: Record<string, Leaf>,
+): TokenTree {
+  const lookup = (path: string): Leaf => {
+    const hit = primitiveMap[path];
+    if (!hit) throw new Error(`Reference {${path}} is not a primitive`);
+    return hit;
+  };
+
+  function walk(node: unknown): TokenTree | ResolvedLeaf {
+    if (node && typeof node === 'object' && '$value' in (node as object)) {
+      const leaf = node as { $value: string | number; $type: TokenType };
+      const resolved = resolveLeaf({ value: leaf.$value, type: leaf.$type }, lookup);
+      return { $value: resolved.value, $type: leaf.$type };
+    }
+    const out: TokenTree = {};
+    for (const [key, value] of Object.entries(node as Record<string, unknown>)) {
+      if (key.startsWith('$')) continue;
+      out[key] = walk(value);
+    }
+    return out;
+  }
+
+  return walk(tree) as TokenTree;
 }
