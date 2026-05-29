@@ -221,6 +221,8 @@ describe('composeNumber', () => {
     expect(num(100, ['primitive', 'motion', 'duration', 'fast'])).toBe('100');
     expect(num(0.05, ['primitive', 'effects', 'opacity', 'o5'])).toBe('0.05f');
     expect(num(700, ['primitive', 'typography', 'font-weight', 'bold'])).toBe('FontWeight(700)');
+    // The `Body.Weight` group uses a `Weight` path segment, not `font-weight`.
+    expect(num(400, ['semantic', 'typography', 'Body', 'Weight', 'Regular'])).toBe('FontWeight(400)');
   });
 });
 ```
@@ -278,7 +280,8 @@ export function composeNumber(l: LeafView): string {
   if (p.includes('duration')) return `${n}`; // Int ms
   if (p.includes('opacity')) return `${n}f`;
   if (p.includes('z-index')) return `${n}`;
-  if (p.includes('font-weight')) return `FontWeight(${n})`;
+  // Matches both `font-weight` (Title/Label) and the `Body.Weight` group segment.
+  if (p.some((s) => /weight/i.test(s))) return `FontWeight(${n})`;
   if (p.includes('font-size') || p.includes('letter-spacing')) return spOrDp(n, 'sp');
   return spOrDp(n, 'dp');
 }
@@ -620,3 +623,4 @@ git commit -m "feat(android): add build:android script"
 
 - Actual `gradle build` verification once a Kotlin/Gradle toolchain is available.
 - Maven publishing credentials/repository wiring (publish block is stubbed) — spec §8.
+- **Known limitation:** `typographyStyles` only emits composite groups (those containing a `font-size`). Non-composite semantic typography tokens — the `Body.Weight.*` weight aliases and the top-level `semantic.typography.font-family` — are therefore NOT emitted, unlike the web package which renders every semantic leaf. `composeNumber` handles weight paths correctly if they are ever emitted; deciding whether to surface them (e.g. as a `Weights` object) is deferred.

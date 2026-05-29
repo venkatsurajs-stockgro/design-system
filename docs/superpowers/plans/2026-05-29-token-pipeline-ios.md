@@ -226,6 +226,8 @@ describe('swiftLeaf', () => {
     expect(leaf(4, ['primitive', 'spacing', 'spacing', 's1'])).toEqual({ type: 'CGFloat', value: '4' });
     expect(leaf(1.5, ['x', 'line-height'])).toEqual({ type: 'Double', value: '1.5' });
     expect(leaf(-1, ['x', 'effects', 'z-index', 'hide'])).toEqual({ type: 'Int', value: '-1' });
+    // The `Body.Weight` group uses a `Weight` path segment, not `font-weight`.
+    expect(leaf(400, ['semantic', 'typography', 'Body', 'Weight', 'Regular'])).toEqual({ type: 'Int', value: '400' });
   });
   it('passes color and text through as inferred types', () => {
     expect(swiftLeaf({ value: 'Color(red: 0, green: 0, blue: 0, opacity: 1)', type: 'color', path: ['c'] })).toEqual({
@@ -288,7 +290,8 @@ export function swiftLeaf(l: LeafView): { type: string | undefined; value: strin
   if (p.includes('line-height') || p.includes('duration') || p.includes('opacity')) {
     return { type: 'Double', value: n };
   }
-  if (p.includes('z-index') || p.includes('font-weight')) return { type: 'Int', value: n };
+  // `/weight/i` matches both `font-weight` (Title/Label) and the `Body.Weight` group segment.
+  if (p.includes('z-index') || p.some((s) => /weight/i.test(s))) return { type: 'Int', value: n };
   return { type: 'CGFloat', value: n }; // font-size, letter-spacing, spacing, radius, border, etc.
 }
 ```
@@ -617,3 +620,4 @@ git commit -m "feat(ios): add build:ios script"
 - Actual `swift build` verification once a Swift toolchain is available.
 - SPM distribution (tagging/registry) — spec §8.
 - Once all four plans land, wire an aggregate root `build` script (`build:model && build:web && build:android && build:ios`).
+- **Known limitation:** `typographyStyles` only emits composite groups (those containing a `font-size`). Non-composite semantic typography tokens — the `Body.Weight.*` weight aliases and the top-level `semantic.typography.font-family` — are therefore NOT emitted, unlike the web package which renders every semantic leaf. `swiftLeaf` handles weight paths correctly if they are ever emitted; deciding whether to surface them (e.g. as a `Weights` enum) is deferred.
