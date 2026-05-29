@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeAll } from 'vitest';
 import { toSdInput, webLineHeight } from '../web';
 import { buildThemeTrees } from '../preprocess';
 
@@ -25,5 +25,47 @@ describe('webLineHeight transform', () => {
   it('matches only line-height tokens', () => {
     expect(webLineHeight.filter!({ path: ['semantic', 'typography', 'Body', 'MD', 'line-height'] } as any, {} as any)).toBe(true);
     expect(webLineHeight.filter!({ path: ['primitive', 'spacing', 'spacing', 's1'] } as any, {} as any)).toBe(false);
+  });
+});
+
+import { existsSync, readFileSync, rmSync } from 'node:fs';
+import { buildWeb } from '../web';
+
+describe('buildWeb → tokens.css', () => {
+  let css = '';
+  beforeAll(async () => {
+    rmSync('packages/web/src', { recursive: true, force: true });
+    await buildWeb();
+    css = readFileSync('packages/web/src/tokens.css', 'utf8');
+  });
+
+  it('writes the file with the auto-generated header', () => {
+    expect(existsSync('packages/web/src/tokens.css')).toBe(true);
+    expect(css).toMatch(/AUTO-GENERATED/);
+  });
+
+  it('emits namespaced primitive and semantic vars under :root', () => {
+    expect(css).toContain('--ds-primitive-colors-app-indigo-600: #411edd;');
+    expect(css).toContain('--ds-semantic-colors-primary-default: #411edd;');
+  });
+
+  it('converts line-height to a unitless multiplier and adds px/ms units', () => {
+    expect(css).toMatch(/--ds-semantic-typography-body-md-line-height: 1\.5;/);
+    expect(css).toMatch(/--ds-primitive-typography-font-size-base: 16px;/);
+    expect(css).toMatch(/--ds-primitive-motion-duration-fast: 100ms;/);
+  });
+
+  it('overrides only semantic colors in the dark blocks', () => {
+    expect(css).toMatch(/\[data-theme="dark"\] \{/);
+    expect(css).toMatch(/@media \(prefers-color-scheme: dark\)/);
+    expect(css).toMatch(/\[data-theme="dark"\] \{[^}]*--ds-semantic-colors-bg-default:/s);
+  });
+
+  it('leaves zero unresolved references', () => {
+    expect(css).not.toMatch(/\{[A-Za-z]/);
+  });
+
+  it('matches the committed golden snapshot', async () => {
+    await expect(css).toMatchFileSnapshot('./golden/tokens.css');
   });
 });
