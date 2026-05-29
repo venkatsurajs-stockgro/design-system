@@ -3,6 +3,7 @@ import { toSdInput, webLineHeight } from '../web';
 import { buildThemeTrees } from '../preprocess';
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { buildWeb } from '../web';
+import { execSync } from 'node:child_process';
 
 describe('toSdInput', () => {
   const input = toSdInput(buildThemeTrees('tokens/source.json')) as any;
@@ -103,5 +104,14 @@ describe('buildWeb → tokens.ts', () => {
 
   it('matches the committed golden snapshot', async () => {
     await expect(ts).toMatchFileSnapshot('./golden/tokens.ts');
+  });
+});
+
+describe('generated tokens.ts compiles', () => {
+  it('passes tsc --noEmit under strict mode', async () => {
+    await buildWeb();
+    expect(() =>
+      execSync('npx tsc --noEmit -p packages/web/tsconfig.json', { stdio: 'pipe' }),
+    ).not.toThrow();
   });
 });

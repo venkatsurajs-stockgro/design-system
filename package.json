@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build:model": "tsx build/index.ts",
+    "build:web": "tsx build/web.ts",
     "test": "vitest run",
     "test:watch": "vitest"
   },
