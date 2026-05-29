@@ -362,10 +362,12 @@ describe('buildAndroid → Tokens.kt', () => {
     expect(kt).toMatch(/val bodyMD = TextStyle\(/); // camelCase('Body-MD') keeps the uppercase 'MD'
     expect(kt).toMatch(/lineHeight = 24/); // 16 * 1.5
     expect(kt).not.toMatch(/\d\.\d{5,}/); // no float-precision noise like 40.32000000000001
+    // Title/Label composites carry a font-weight sub-token (Body composites do not).
+    expect(kt).toMatch(/val titleL = TextStyle\([\s\S]*?fontWeight = FontWeight\(600\),/);
   });
 
   it('leaves zero unresolved references', () => {
-    expect(kt).not.toMatch(/\{[A-Za-z][\w.]*\}/);
+    expect(kt).not.toMatch(/\{[A-Za-z][\w.-]*\}/);
   });
 
   it('matches the committed golden snapshot', async () => {
@@ -453,10 +455,14 @@ function emitTextStyle(name: string, group: Nested): string {
     return hit && isLeaf(hit) ? hit : undefined;
   };
   const fontSize = get('font-size')?.value as number | undefined;
+  const fontWeight = get('font-weight')?.value as number | undefined;
   const lhMultiplier = get('line-height')?.value as number | undefined; // already ÷100
   const letterSpacing = get('letter-spacing')?.value as number | undefined;
+  // font-family is intentionally omitted: Compose needs a FontFamily resource
+  // (bundled font), not a name string, so consumers supply their own family.
   const lines = [`${INDENT}val ${name} = TextStyle(`];
   if (fontSize !== undefined) lines.push(`${INDENT}${INDENT}fontSize = ${spOrDp(fontSize, 'sp')},`);
+  if (fontWeight !== undefined) lines.push(`${INDENT}${INDENT}fontWeight = FontWeight(${fontWeight}),`);
   if (fontSize !== undefined && lhMultiplier !== undefined) {
     // Round to 2dp: fontSize × (percent/100) is exact to 2dp, but JS float
     // multiplication leaves noise (e.g. 36 × 1.12 = 40.32000000000001).
