@@ -825,7 +825,7 @@ public extension View {
     }
 }
 
-public enum Spacing {
+public enum SemanticSpacing {
     public enum Padding {
         public static let v2: CGFloat = 2
         public static let v4: CGFloat = 4
@@ -864,7 +864,7 @@ public enum Spacing {
     }
 }
 
-public enum Shape {
+public enum SemanticShape {
     public enum Radius {
         public static let v0: CGFloat = 0
         public static let v2: CGFloat = 2
@@ -885,7 +885,7 @@ public enum Shape {
     }
 }
 
-public enum Typography {
+public enum SemanticTypography {
     public static let body4XL = Font.custom("Inter", size: 36)
     public static let body4XLLineSpacing: CGFloat = 4.32
     public static let body3XL = Font.custom("Inter", size: 30)

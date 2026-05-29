@@ -264,12 +264,12 @@ export const swiftFormat = {
       '}';
 
     const spacing = semantic.spacing
-      ? `public enum Spacing {\n${emitEnumBody(semantic.spacing as Nested, 1)}\n}`
+      ? `public enum SemanticSpacing {\n${emitEnumBody(semantic.spacing as Nested, 1)}\n}`
       : '';
-    const shape = semantic.shape ? `public enum Shape {\n${emitEnumBody(semantic.shape as Nested, 1)}\n}` : '';
+    const shape = semantic.shape ? `public enum SemanticShape {\n${emitEnumBody(semantic.shape as Nested, 1)}\n}` : '';
     const styles = typographyStyles((semantic.typography as Nested) ?? {});
     const typography =
-      'public enum Typography {\n' + styles.map((s) => emitFont(s.name, s.group)).join('\n') + '\n}';
+      'public enum SemanticTypography {\n' + styles.map((s) => emitFont(s.name, s.group)).join('\n') + '\n}';
 
     return [
       HEADER,

@@ -117,12 +117,14 @@ describe('buildIos → DesignTokens.swift', () => {
   });
 
   it('emits Typography Font + weight + line-spacing helper, and seconds for duration', () => {
-    expect(src).toMatch(/public enum Typography/);
+    expect(src).toMatch(/public enum SemanticTypography \{/);
     expect(src).toMatch(/static let bodyMD = Font\.custom\("Inter", size: 16\)/);
     expect(src).toMatch(/static let bodyMDLineSpacing: CGFloat = 8/); // 16 * (1.5 - 1)
     expect(src).toMatch(/static let fast: Double = 0\.1/); // duration ms → s
     // Title/Label composites carry a font-weight → baked into the Font as .weight(...)
     expect(src).toMatch(/static let titleL = Font\.custom\("Inter", size: \d+\)\.weight\(\.semibold\)/);
+    expect(src).toMatch(/public enum SemanticSpacing \{/);
+    expect(src).toMatch(/public enum SemanticShape \{/);
   });
 
   it('leaves zero unresolved references', () => {
