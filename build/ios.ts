@@ -91,9 +91,20 @@ function camel(s: string): string {
     .replace(/^([A-Z])/, (m) => m.toLowerCase());
 }
 
+const SWIFT_KEYWORDS = new Set([
+  'default', 'class', 'struct', 'enum', 'protocol', 'extension', 'func', 'let', 'var',
+  'if', 'else', 'switch', 'case', 'for', 'in', 'while', 'return', 'self', 'Self',
+  'true', 'false', 'nil', 'import', 'public', 'private', 'internal', 'static', 'init',
+  'deinit', 'subscript', 'operator', 'typealias', 'associatedtype', 'where', 'guard',
+  'defer', 'do', 'catch', 'throw', 'throws', 'rethrows', 'as', 'is', 'super', 'Any',
+  'inout', 'repeat', 'fallthrough', 'break', 'continue', 'some', 'any', 'await', 'async', 'actor',
+]);
+
 export function swiftLet(s: string): string {
   const c = camel(s);
-  return /^[0-9]/.test(c) ? `v${c}` : c;
+  const name = /^[0-9]/.test(c) ? `v${c}` : c;
+  // Backtick-escape Swift reserved words (e.g. the `border.default` token → `default`).
+  return SWIFT_KEYWORDS.has(name) ? `\`${name}\`` : name;
 }
 
 export function swiftType_(s: string): string {

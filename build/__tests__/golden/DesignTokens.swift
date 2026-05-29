@@ -878,7 +878,7 @@ public enum Shape {
     }
     public enum Border {
         public static let none: CGFloat = 0
-        public static let default: CGFloat = 1
+        public static let `default`: CGFloat = 1
         public static let focus: CGFloat = 2
         public static let strong: CGFloat = 4
         public static let heavy: CGFloat = 8

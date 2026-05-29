@@ -54,6 +54,9 @@ describe('swift naming', () => {
     expect(swiftLet('600')).toBe('v600');
     expect(swiftType_('2xl')).toBe('_2xl');
   });
+  it('backtick-escapes Swift reserved keywords', () => {
+    expect(swiftLet('default')).toBe('`default`');
+  });
 });
 
 describe('swiftLeaf', () => {
@@ -95,6 +98,7 @@ describe('buildIos → DesignTokens.swift', () => {
   it('emits a Primitives enum with Color literals', () => {
     expect(src).toContain('public enum Primitives');
     expect(src).toMatch(/Color\(red: 0\.255, green: 0\.118, blue: 0\.867, opacity: 1\)/);
+    expect(src).toMatch(/public static let `default`: CGFloat/);
   });
 
   it('emits SemanticColors with light/dark instances that differ', () => {
