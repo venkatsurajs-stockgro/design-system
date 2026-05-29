@@ -894,7 +894,7 @@ object Shape {
 object Typography {
     val body4XL = TextStyle(
         fontSize = 36.sp,
-        lineHeight = 40.32000000000001.sp,
+        lineHeight = 40.32.sp,
         letterSpacing = (-0.5).sp,
     )
     val body3XL = TextStyle(
@@ -904,7 +904,7 @@ object Typography {
     )
     val body2XL = TextStyle(
         fontSize = 24.sp,
-        lineHeight = 31.200000000000003.sp,
+        lineHeight = 31.2.sp,
         letterSpacing = 0.sp,
     )
     val bodyXL = TextStyle(
@@ -929,7 +929,7 @@ object Typography {
     )
     val bodyXS = TextStyle(
         fontSize = 12.sp,
-        lineHeight = 16.799999999999997.sp,
+        lineHeight = 16.8.sp,
         letterSpacing = 0.1.sp,
     )
     val body2XS = TextStyle(
@@ -949,7 +949,7 @@ object Typography {
     )
     val title6XL = TextStyle(
         fontSize = 60.sp,
-        lineHeight = 61.800000000000004.sp,
+        lineHeight = 61.8.sp,
         letterSpacing = (-1.75).sp,
     )
     val title5XL = TextStyle(
@@ -964,12 +964,12 @@ object Typography {
     )
     val title3XL = TextStyle(
         fontSize = 30.sp,
-        lineHeight = 35.099999999999994.sp,
+        lineHeight = 35.1.sp,
         letterSpacing = (-0.5).sp,
     )
     val title2XL = TextStyle(
         fontSize = 24.sp,
-        lineHeight = 28.799999999999997.sp,
+        lineHeight = 28.8.sp,
         letterSpacing = (-0.5).sp,
     )
     val titleXL = TextStyle(
@@ -1009,7 +1009,7 @@ object Typography {
     )
     val labelM = TextStyle(
         fontSize = 12.sp,
-        lineHeight = 14.399999999999999.sp,
+        lineHeight = 14.4.sp,
         letterSpacing = 1.sp,
     )
     val labelS = TextStyle(

@@ -101,6 +101,7 @@ describe('buildAndroid → Tokens.kt', () => {
     expect(kt).toMatch(/object Typography/);
     expect(kt).toMatch(/val bodyMD = TextStyle\(/);
     expect(kt).toMatch(/lineHeight = 24/); // 16 * 1.5
+    expect(kt).not.toMatch(/\d\.\d{5,}/); // no float-precision noise like 40.32000000000001
   });
 
   it('leaves zero unresolved references', () => {

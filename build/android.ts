@@ -176,7 +176,8 @@ function emitTextStyle(name: string, group: Nested): string {
   const lines = [`${INDENT}val ${name} = TextStyle(`];
   if (fontSize !== undefined) lines.push(`${INDENT}${INDENT}fontSize = ${spOrDp(fontSize, 'sp')},`);
   if (fontSize !== undefined && lhMultiplier !== undefined) {
-    lines.push(`${INDENT}${INDENT}lineHeight = ${spOrDp(fontSize * lhMultiplier, 'sp')},`);
+    const lineHeight = Math.round(fontSize * lhMultiplier * 100) / 100;
+    lines.push(`${INDENT}${INDENT}lineHeight = ${spOrDp(lineHeight, 'sp')},`);
   }
   if (letterSpacing !== undefined) lines.push(`${INDENT}${INDENT}letterSpacing = ${spOrDp(letterSpacing, 'sp')},`);
   lines.push(`${INDENT})`);
