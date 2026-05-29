@@ -102,10 +102,11 @@ describe('buildAndroid → Tokens.kt', () => {
     expect(kt).toMatch(/val bodyMD = TextStyle\(/);
     expect(kt).toMatch(/lineHeight = 24/); // 16 * 1.5
     expect(kt).not.toMatch(/\d\.\d{5,}/); // no float-precision noise like 40.32000000000001
+    expect(kt).toMatch(/val titleL = TextStyle\([\s\S]*?fontWeight = FontWeight\(600\),/);
   });
 
   it('leaves zero unresolved references', () => {
-    expect(kt).not.toMatch(/\{[A-Za-z][\w.]*\}/);
+    expect(kt).not.toMatch(/\{[A-Za-z][\w.-]*\}/);
   });
 
   it('matches the committed golden snapshot', async () => {

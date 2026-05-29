@@ -944,76 +944,91 @@ object Typography {
     )
     val title7XL = TextStyle(
         fontSize = 72.sp,
+        fontWeight = FontWeight(700),
         lineHeight = 72.sp,
         letterSpacing = (-2).sp,
     )
     val title6XL = TextStyle(
         fontSize = 60.sp,
+        fontWeight = FontWeight(700),
         lineHeight = 61.8.sp,
         letterSpacing = (-1.75).sp,
     )
     val title5XL = TextStyle(
         fontSize = 48.sp,
+        fontWeight = FontWeight(700),
         lineHeight = 50.88.sp,
         letterSpacing = (-1.5).sp,
     )
     val title4XL = TextStyle(
         fontSize = 36.sp,
+        fontWeight = FontWeight(700),
         lineHeight = 39.6.sp,
         letterSpacing = (-1).sp,
     )
     val title3XL = TextStyle(
         fontSize = 30.sp,
+        fontWeight = FontWeight(600),
         lineHeight = 35.1.sp,
         letterSpacing = (-0.5).sp,
     )
     val title2XL = TextStyle(
         fontSize = 24.sp,
+        fontWeight = FontWeight(600),
         lineHeight = 28.8.sp,
         letterSpacing = (-0.5).sp,
     )
     val titleXL = TextStyle(
         fontSize = 20.sp,
+        fontWeight = FontWeight(600),
         lineHeight = 25.sp,
         letterSpacing = 0.sp,
     )
     val titleL = TextStyle(
         fontSize = 18.sp,
+        fontWeight = FontWeight(600),
         lineHeight = 22.5.sp,
         letterSpacing = 0.sp,
     )
     val titleM = TextStyle(
         fontSize = 16.sp,
+        fontWeight = FontWeight(600),
         lineHeight = 20.8.sp,
         letterSpacing = 0.sp,
     )
     val titleS = TextStyle(
         fontSize = 14.sp,
+        fontWeight = FontWeight(600),
         lineHeight = 18.62.sp,
         letterSpacing = 0.25.sp,
     )
     val titleXS = TextStyle(
         fontSize = 12.sp,
+        fontWeight = FontWeight(500),
         lineHeight = 15.96.sp,
         letterSpacing = 0.5.sp,
     )
     val title2XS = TextStyle(
         fontSize = 10.sp,
+        fontWeight = FontWeight(500),
         lineHeight = 14.sp,
         letterSpacing = 1.sp,
     )
     val labelL = TextStyle(
         fontSize = 14.sp,
+        fontWeight = FontWeight(600),
         lineHeight = 18.2.sp,
         letterSpacing = 1.sp,
     )
     val labelM = TextStyle(
         fontSize = 12.sp,
+        fontWeight = FontWeight(600),
         lineHeight = 14.4.sp,
         letterSpacing = 1.sp,
     )
     val labelS = TextStyle(
         fontSize = 10.sp,
+        fontWeight = FontWeight(600),
         lineHeight = 12.sp,
         letterSpacing = 2.sp,
     )

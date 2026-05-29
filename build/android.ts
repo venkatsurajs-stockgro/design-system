@@ -42,6 +42,7 @@ export function registerAndroidHooks(): void {
   if (registered) return;
   StyleDictionary.registerTransform(composeColor);
   StyleDictionary.registerTransform(composeLineHeight);
+  StyleDictionary.registerFormat(composeFormat);
   registered = true;
 }
 
@@ -171,10 +172,14 @@ function emitTextStyle(name: string, group: Nested): string {
     return hit && isLeaf(hit) ? hit : undefined;
   };
   const fontSize = get('font-size')?.value as number | undefined;
+  const fontWeight = get('font-weight')?.value as number | undefined;
   const lhMultiplier = get('line-height')?.value as number | undefined; // already ÷100
   const letterSpacing = get('letter-spacing')?.value as number | undefined;
+  // font-family is intentionally omitted: Compose needs a FontFamily resource
+  // (bundled font), not a name string, so consumers supply their own family.
   const lines = [`${INDENT}val ${name} = TextStyle(`];
   if (fontSize !== undefined) lines.push(`${INDENT}${INDENT}fontSize = ${spOrDp(fontSize, 'sp')},`);
+  if (fontWeight !== undefined) lines.push(`${INDENT}${INDENT}fontWeight = FontWeight(${fontWeight}),`);
   if (fontSize !== undefined && lhMultiplier !== undefined) {
     const lineHeight = Math.round(fontSize * lhMultiplier * 100) / 100;
     lines.push(`${INDENT}${INDENT}lineHeight = ${spOrDp(lineHeight, 'sp')},`);
@@ -259,7 +264,6 @@ export const composeFormat = {
 
 export async function buildAndroid(): Promise<void> {
   registerAndroidHooks();
-  StyleDictionary.registerFormat(composeFormat);
   const trees = buildThemeTrees('tokens/source.json');
   const sd = new StyleDictionary({
     tokens: toSdInput(trees) as unknown as DesignTokens,
