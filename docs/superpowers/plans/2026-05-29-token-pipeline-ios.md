@@ -76,7 +76,18 @@ git commit -m "chore: scaffold StockGroDesignTokens Swift Package"
 `build/__tests__/ios.test.ts`:
 ```ts
 import { describe, it, expect } from 'vitest';
-import { swiftColor, swiftLineHeight, swiftDuration } from '../ios';
+import { swiftColor, swiftLineHeight, swiftDuration, toSdInput } from '../ios';
+import { buildThemeTrees } from '../preprocess';
+
+describe('toSdInput', () => {
+  const input = toSdInput(buildThemeTrees('tokens/source.json')) as any;
+  it('merges primitives + light semantic + dark colors; dark namespace is colors-only', () => {
+    expect(input.primitive.colors).toBeDefined();
+    expect(input.semantic.colors.bg.default.$value).toBe('#f9f9f9');
+    expect(input.semanticDark.colors.bg.default.$value).not.toBe('#f9f9f9');
+    expect(Object.keys(input.semanticDark)).toEqual(['colors']);
+  });
+});
 
 describe('swiftColor transform', () => {
   it('turns a hex string into a SwiftUI Color literal with 3-decimal channels', () => {
@@ -87,6 +98,9 @@ describe('swiftColor transform', () => {
   it('matches only color tokens', () => {
     expect(swiftColor.filter!({ $type: 'color', path: ['x'] } as any, {} as any)).toBe(true);
     expect(swiftColor.filter!({ $type: 'number', path: ['x'] } as any, {} as any)).toBe(false);
+  });
+  it('throws on a non-6-digit hex', () => {
+    expect(() => swiftColor.transform({ $value: '#FFFFFFFF' } as any, {} as any, {} as any)).toThrow(/6-digit/);
   });
 });
 
@@ -141,7 +155,12 @@ export const swiftColor: ValueTransform = {
   transitive: true,
   filter: (token) => (token.$type ?? token.type) === 'color',
   transform: (token) => {
-    const hex = String((token as { $value?: unknown }).$value).replace('#', '');
+    const raw = String((token as { $value?: unknown }).$value);
+    // Guard: source is all 6-digit #rrggbb; fail loudly on anything else (e.g. 8-digit ARGB).
+    if (!/^#[0-9a-fA-F]{6}$/.test(raw)) {
+      throw new Error(`swiftColor expects a 6-digit #rrggbb hex, got: ${raw}`);
+    }
+    const hex = raw.slice(1);
     const r = channel(hex.slice(0, 2));
     const g = channel(hex.slice(2, 4));
     const b = channel(hex.slice(4, 6));
@@ -169,6 +188,7 @@ export const swiftDuration: ValueTransform = {
   filter: (token) => Array.isArray(token.path) && token.path.includes('duration'),
   transform: (token) => {
     const v = (token as { $value?: unknown }).$value;
+    // Round to 3dp in case a source token ever stores sub-ms precision (e.g. 16.667ms → 0.017s).
     return typeof v === 'number' ? Math.round((v / 1000) * 1000) / 1000 : v;
   },
 };
@@ -217,6 +237,9 @@ describe('swift naming', () => {
   it('prefixes digit-leading names', () => {
     expect(swiftLet('600')).toBe('v600');
     expect(swiftType_('2xl')).toBe('_2xl');
+  });
+  it('backtick-escapes Swift reserved keywords', () => {
+    expect(swiftLet('default')).toBe('`default`');
   });
 });
 
@@ -270,9 +293,20 @@ function camel(s: string): string {
     .replace(/^([A-Z])/, (m) => m.toLowerCase());
 }
 
+const SWIFT_KEYWORDS = new Set([
+  'default', 'class', 'struct', 'enum', 'protocol', 'extension', 'func', 'let', 'var',
+  'if', 'else', 'switch', 'case', 'for', 'in', 'while', 'return', 'self', 'Self',
+  'true', 'false', 'nil', 'import', 'public', 'private', 'internal', 'static', 'init',
+  'deinit', 'subscript', 'operator', 'typealias', 'associatedtype', 'where', 'guard',
+  'defer', 'do', 'catch', 'throw', 'throws', 'rethrows', 'as', 'is', 'super', 'Any',
+  'inout', 'repeat', 'fallthrough', 'break', 'continue', 'some', 'any', 'await', 'async', 'actor',
+]);
+
 export function swiftLet(s: string): string {
   const c = camel(s);
-  return /^[0-9]/.test(c) ? `v${c}` : c;
+  const name = /^[0-9]/.test(c) ? `v${c}` : c;
+  // Backtick-escape Swift reserved words (e.g. the `border.default` token → `default`).
+  return SWIFT_KEYWORDS.has(name) ? `\`${name}\`` : name;
 }
 
 export function swiftType_(s: string): string {
@@ -365,10 +399,13 @@ describe('buildIos → DesignTokens.swift', () => {
     expect(src).toMatch(/static let bodyMD = Font\.custom\("Inter", size: 16\)/); // camelCase('Body-MD') keeps the uppercase 'MD'
     expect(src).toMatch(/static let bodyMDLineSpacing: CGFloat = 8/); // 16 * (1.5 - 1)
     expect(src).toMatch(/static let fast: Double = 0\.1/); // duration ms → s
+    // Title/Label composites carry a font-weight → baked into the Font as .weight(...)
+    expect(src).toMatch(/static let titleL = Font\.custom\("Inter", size: \d+\)\.weight\(\.semibold\)/);
   });
 
-  it('leaves zero unresolved references', () => {
-    expect(src).not.toMatch(/\{[A-Za-z][\w.]*\}/);
+  it('leaves zero unresolved references and backtick-escapes Swift keywords', () => {
+    expect(src).not.toMatch(/\{[A-Za-z][\w.-]*\}/);
+    expect(src).toMatch(/public static let `default`: CGFloat/); // border.default is a Swift keyword
   });
 
   it('matches the committed golden snapshot', async () => {
@@ -448,6 +485,15 @@ function typographyStyles(typography: Nested, prefix: string[] = []): { name: st
   return styles;
 }
 
+/** Map a numeric font weight (100–900) to a SwiftUI Font.Weight case. */
+function swiftFontWeight(n: number): string {
+  const map: Record<number, string> = {
+    100: '.ultraLight', 200: '.thin', 300: '.light', 400: '.regular',
+    500: '.medium', 600: '.semibold', 700: '.bold', 800: '.heavy', 900: '.black',
+  };
+  return map[n] ?? '.regular';
+}
+
 function emitFont(name: string, group: Nested): string {
   const get = (sub: string): LeafView | undefined => {
     const hit = group[sub];
@@ -455,10 +501,13 @@ function emitFont(name: string, group: Nested): string {
   };
   const family = String(get('font-family')?.value ?? 'Inter');
   const fontSize = get('font-size')?.value as number | undefined;
+  const fontWeight = get('font-weight')?.value as number | undefined;
   const lhMultiplier = get('line-height')?.value as number | undefined; // already ÷100
   const lines: string[] = [];
   if (fontSize !== undefined) {
-    lines.push(`${INDENT}public static let ${swiftLet(name)} = Font.custom("${family}", size: ${fontSize})`);
+    // Title/Label composites carry a font-weight (Body does not) → bake it into the Font.
+    const weight = fontWeight !== undefined ? `.weight(${swiftFontWeight(fontWeight)})` : '';
+    lines.push(`${INDENT}public static let ${swiftLet(name)} = Font.custom("${family}", size: ${fontSize})${weight}`);
     if (lhMultiplier !== undefined) {
       const extra = Math.round(fontSize * (lhMultiplier - 1) * 1000) / 1000;
       lines.push(`${INDENT}public static let ${swiftLet(name)}LineSpacing: CGFloat = ${extra}`);
