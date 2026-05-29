@@ -1,6 +1,8 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { toSdInput, webLineHeight } from '../web';
 import { buildThemeTrees } from '../preprocess';
+import { existsSync, readFileSync, rmSync } from 'node:fs';
+import { buildWeb } from '../web';
 
 describe('toSdInput', () => {
   const input = toSdInput(buildThemeTrees('tokens/source.json')) as any;
@@ -27,9 +29,6 @@ describe('webLineHeight transform', () => {
     expect(webLineHeight.filter!({ path: ['primitive', 'spacing', 'spacing', 's1'] } as any, {} as any)).toBe(false);
   });
 });
-
-import { existsSync, readFileSync, rmSync } from 'node:fs';
-import { buildWeb } from '../web';
 
 describe('buildWeb → tokens.css', () => {
   let css = '';

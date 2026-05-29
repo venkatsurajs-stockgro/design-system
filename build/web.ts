@@ -30,6 +30,7 @@ let registered = false;
 export function registerWebHooks(): void {
   if (registered) return;
   StyleDictionary.registerTransform(webLineHeight);
+  StyleDictionary.registerFormat(cssFormat);
   registered = true;
 }
 
@@ -63,7 +64,8 @@ function cssVarName(path: string[]): string {
 
 function cssValue(l: LeafView): string {
   if (l.type === 'color' || l.type === 'text') return String(l.value);
-  if (l.path.includes('line-height')) return String(l.value); // already a multiplier
+  // line-height arrives already divided to a unitless multiplier (webLineHeight transform)
+  if (l.path.includes('line-height')) return String(l.value);
   if (l.path.includes('duration')) return `${l.value}ms`;
   if (l.path.includes('opacity') || l.path.includes('z-index') || l.path.some((s) => /weight/i.test(s))) {
     return String(l.value);
@@ -96,7 +98,6 @@ export const cssFormat = {
 
 export async function buildWeb(): Promise<void> {
   registerWebHooks();
-  StyleDictionary.registerFormat(cssFormat);
   const trees = buildThemeTrees('tokens/source.json');
   const sd = new StyleDictionary({
     tokens: toSdInput(trees) as unknown as DesignTokens,
