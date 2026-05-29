@@ -54,6 +54,7 @@ export const swiftDuration: ValueTransform = {
   filter: (token) => Array.isArray(token.path) && token.path.includes('duration'),
   transform: (token) => {
     const v = (token as { $value?: unknown }).$value;
+    // Round to 3dp in case a source token ever stores sub-ms precision (e.g. 16.667ms → 0.017s).
     return typeof v === 'number' ? Math.round((v / 1000) * 1000) / 1000 : v;
   },
 };
