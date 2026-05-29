@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { composeColor, composeLineHeight } from '../android';
+import { toSdInput } from '../android';
+import { buildThemeTrees } from '../preprocess';
 
 describe('composeColor transform', () => {
   it('turns a hex string into a Compose Color literal', () => {
@@ -14,5 +16,15 @@ describe('composeColor transform', () => {
 describe('composeLineHeight transform', () => {
   it('converts percent to a multiplier', () => {
     expect(composeLineHeight.transform({ $value: 150 } as any, {} as any, {} as any)).toBe(1.5);
+  });
+});
+
+describe('toSdInput', () => {
+  const input = toSdInput(buildThemeTrees('tokens/source.json')) as any;
+  it('merges primitives + light semantic + dark colors; dark namespace is colors-only', () => {
+    expect(input.primitive.colors).toBeDefined();
+    expect(input.semantic.colors.bg.default.$value).toBe('#f9f9f9');
+    expect(input.semanticDark.colors.bg.default.$value).not.toBe('#f9f9f9');
+    expect(Object.keys(input.semanticDark)).toEqual(['colors']);
   });
 });

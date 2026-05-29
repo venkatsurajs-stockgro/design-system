@@ -17,8 +17,11 @@ export const composeColor: ValueTransform = {
   transitive: true,
   filter: (token) => (token.$type ?? token.type) === 'color',
   transform: (token) => {
-    const hex = String((token as { $value?: unknown }).$value).replace('#', '').toUpperCase();
-    return `Color(0xFF${hex})`;
+    const raw = String((token as { $value?: unknown }).$value);
+    if (!/^#[0-9a-fA-F]{6}$/.test(raw)) {
+      throw new Error(`composeColor expects a 6-digit #rrggbb hex, got: ${raw}`);
+    }
+    return `Color(0xFF${raw.slice(1).toUpperCase()})`;
   },
 };
 
