@@ -395,7 +395,9 @@ describe('buildIos → DesignTokens.swift', () => {
   });
 
   it('emits Typography Font + line-spacing helper, and seconds for duration', () => {
-    expect(src).toMatch(/public enum Typography/);
+    expect(src).toMatch(/public enum SemanticTypography \{/);
+    expect(src).toMatch(/public enum SemanticSpacing \{/);
+    expect(src).toMatch(/public enum SemanticShape \{/);
     expect(src).toMatch(/static let bodyMD = Font\.custom\("Inter", size: 16\)/); // camelCase('Body-MD') keeps the uppercase 'MD'
     expect(src).toMatch(/static let bodyMDLineSpacing: CGFloat = 8/); // 16 * (1.5 - 1)
     expect(src).toMatch(/static let fast: Double = 0\.1/); // duration ms → s
@@ -560,13 +562,15 @@ export const swiftFormat = {
       `${INDENT}}\n` +
       '}';
 
+    // Top-level semantic enums are `Semantic*`-prefixed: a bare `Shape` would clash
+    // with SwiftUI's `Shape` protocol in consumer files importing both modules.
     const spacing = semantic.spacing
-      ? `public enum Spacing {\n${emitEnumBody(semantic.spacing as Nested, 1)}\n}`
+      ? `public enum SemanticSpacing {\n${emitEnumBody(semantic.spacing as Nested, 1)}\n}`
       : '';
-    const shape = semantic.shape ? `public enum Shape {\n${emitEnumBody(semantic.shape as Nested, 1)}\n}` : '';
+    const shape = semantic.shape ? `public enum SemanticShape {\n${emitEnumBody(semantic.shape as Nested, 1)}\n}` : '';
     const styles = typographyStyles((semantic.typography as Nested) ?? {});
     const typography =
-      'public enum Typography {\n' + styles.map((s) => emitFont(s.name, s.group)).join('\n') + '\n}';
+      'public enum SemanticTypography {\n' + styles.map((s) => emitFont(s.name, s.group)).join('\n') + '\n}';
 
     return [
       HEADER,
