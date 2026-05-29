@@ -361,6 +361,7 @@ describe('buildAndroid → Tokens.kt', () => {
     expect(kt).toMatch(/object Typography/);
     expect(kt).toMatch(/val bodyMD = TextStyle\(/); // camelCase('Body-MD') keeps the uppercase 'MD'
     expect(kt).toMatch(/lineHeight = 24/); // 16 * 1.5
+    expect(kt).not.toMatch(/\d\.\d{5,}/); // no float-precision noise like 40.32000000000001
   });
 
   it('leaves zero unresolved references', () => {
@@ -457,7 +458,10 @@ function emitTextStyle(name: string, group: Nested): string {
   const lines = [`${INDENT}val ${name} = TextStyle(`];
   if (fontSize !== undefined) lines.push(`${INDENT}${INDENT}fontSize = ${spOrDp(fontSize, 'sp')},`);
   if (fontSize !== undefined && lhMultiplier !== undefined) {
-    lines.push(`${INDENT}${INDENT}lineHeight = ${spOrDp(fontSize * lhMultiplier, 'sp')},`);
+    // Round to 2dp: fontSize × (percent/100) is exact to 2dp, but JS float
+    // multiplication leaves noise (e.g. 36 × 1.12 = 40.32000000000001).
+    const lineHeight = Math.round(fontSize * lhMultiplier * 100) / 100;
+    lines.push(`${INDENT}${INDENT}lineHeight = ${spOrDp(lineHeight, 'sp')},`);
   }
   if (letterSpacing !== undefined) lines.push(`${INDENT}${INDENT}letterSpacing = ${spOrDp(letterSpacing, 'sp')},`);
   lines.push(`${INDENT})`);
