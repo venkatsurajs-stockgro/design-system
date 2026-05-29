@@ -239,12 +239,14 @@ export const composeFormat = {
       `${INDENT}CompositionLocalProvider(LocalSemanticColors provides colors, content = content)\n` +
       '}';
 
-    const spacing = semantic.spacing ? `object Spacing {\n${emitObjectBody(semantic.spacing as Nested, 1)}\n}` : '';
-    const shape = semantic.shape ? `object Shape {\n${emitObjectBody(semantic.shape as Nested, 1)}\n}` : '';
+    // Top-level semantic objects are `Semantic*`-prefixed: a bare `Shape` would clash
+    // with Compose's `Shape` type in consumer files (and keeps parity with the iOS package).
+    const spacing = semantic.spacing ? `object SemanticSpacing {\n${emitObjectBody(semantic.spacing as Nested, 1)}\n}` : '';
+    const shape = semantic.shape ? `object SemanticShape {\n${emitObjectBody(semantic.shape as Nested, 1)}\n}` : '';
     const typographyGroup = (semantic.typography as Nested) ?? {};
     const styles = typographyStyles(typographyGroup);
     const typography =
-      'object Typography {\n' + styles.map((s) => emitTextStyle(s.name, s.group)).join('\n') + '\n}';
+      'object SemanticTypography {\n' + styles.map((s) => emitTextStyle(s.name, s.group)).join('\n') + '\n}';
 
     return [
       HEADER,

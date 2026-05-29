@@ -15,7 +15,7 @@ StockGro design tokens for **Android / Jetpack Compose** — primitives, themed 
 | `fun lightColors()` / `fun darkColors()` | Per-theme `SemanticColors` factories |
 | `val LocalSemanticColors` | `CompositionLocal` holding the active `SemanticColors` |
 | `@Composable fun StockGroTheme(darkTheme = isSystemInDarkTheme()) { … }` | Provides the right colors to its content |
-| `object Spacing` / `object Shape` / `object Typography` | Semantic spacing, shape, and `TextStyle`s |
+| `object SemanticSpacing` / `object SemanticShape` / `object SemanticTypography` | Semantic spacing, shape, and `TextStyle`s (`Semantic*`-prefixed to avoid clashing with Compose's `Shape`) |
 
 Package: `com.stockgro.design.tokens` · publish coordinates (stubbed): `com.stockgro.design:tokens:1.0.0`.
 
@@ -60,7 +60,7 @@ fun App() {
         Text(
             text = "Hello",
             color = colors.textPrimary,
-            style = Typography.bodyMD,
+            style = SemanticTypography.bodyMD,
         )
     }
 }
@@ -70,9 +70,9 @@ Reference tokens directly where you don't need theming:
 
 ```kotlin
 Primitives.Colors.App.Indigo._600        // Color(0xFF411EDD)   (digit-leading keys get a `_` prefix)
-Spacing.Padding._12                      // 12.dp                (padding/margin keys are numeric)
-Shape.Radius.full                        // 9999.dp  (use RoundedCornerShape(Shape.Radius._12))
-Typography.titleL                        // TextStyle(fontSize = 18.sp, fontWeight = ComposeFontWeight(600), lineHeight = 22.5.sp, …)
+SemanticSpacing.Padding._12              // 12.dp                (padding/margin keys are numeric)
+SemanticShape.Radius.full                // 9999.dp  (use RoundedCornerShape(SemanticShape.Radius._12))
+SemanticTypography.titleL                // TextStyle(fontSize = 18.sp, fontWeight = ComposeFontWeight(600), lineHeight = 22.5.sp, …)
 ```
 
 ### Value conventions

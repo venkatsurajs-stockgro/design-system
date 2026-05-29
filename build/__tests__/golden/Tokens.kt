@@ -831,7 +831,7 @@ fun StockGroTheme(
     CompositionLocalProvider(LocalSemanticColors provides colors, content = content)
 }
 
-object Spacing {
+object SemanticSpacing {
     object Padding {
         val _2 = 2.dp
         val _4 = 4.dp
@@ -870,7 +870,7 @@ object Spacing {
     }
 }
 
-object Shape {
+object SemanticShape {
     object Radius {
         val _0 = 0.dp
         val _2 = 2.dp
@@ -891,7 +891,7 @@ object Shape {
     }
 }
 
-object Typography {
+object SemanticTypography {
     val body4XL = TextStyle(
         fontSize = 36.sp,
         lineHeight = 40.32.sp,

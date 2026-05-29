@@ -128,8 +128,9 @@ All three generators share one strategy:
 - **Web** (`build/web.ts` → `ds/css`, `ds/ts`):
   - `tokens.css`: `:root { --ds-… }` (primitives + light semantic) + `[data-theme="dark"] { … }` overrides + a `@media (prefers-color-scheme: dark)` block. Dark vars **reuse the light variable names** (the `semanticDark` namespace is renamed back to `semantic`), so consumers toggle a `data-theme` attribute or rely on the OS preference.
   - `tokens.ts`: typed `primitives`, `lightTheme`, `darkTheme` `as const` objects + `Tokens` / `ThemeName` types. Compile-checked with `tsc` in CI.
-- **Android** (`build/android.ts` → `ds/compose`): a `Primitives` object, a `SemanticColors` data class with `lightColors()` / `darkColors()` factories, a `LocalSemanticColors` CompositionLocal + `StockGroTheme { }` composable, and `Spacing` / `Shape` / `Typography` objects (typography → `TextStyle`).
-- **iOS** (`build/ios.ts` → `ds/swift`): a `Primitives` enum, a `SemanticColors` struct with `.light` / `.dark`, a `Theme` environment (`EnvironmentValues.stockGroColors` + a `stockGroTheme(_:)` `View` modifier), and `SemanticSpacing` / `SemanticShape` / `SemanticTypography` enums (typography → `Font` + a line-spacing helper). The top-level semantic enums are `Semantic*`-prefixed to avoid clashing with SwiftUI's `Shape` protocol.
+- **Android** (`build/android.ts` → `ds/compose`): a `Primitives` object, a `SemanticColors` data class with `lightColors()` / `darkColors()` factories, a `LocalSemanticColors` CompositionLocal + `StockGroTheme { }` composable, and `SemanticSpacing` / `SemanticShape` / `SemanticTypography` objects (typography → `TextStyle`).
+- **iOS** (`build/ios.ts` → `ds/swift`): a `Primitives` enum, a `SemanticColors` struct with `.light` / `.dark`, a `Theme` environment (`EnvironmentValues.stockGroColors` + a `stockGroTheme(_:)` `View` modifier), and `SemanticSpacing` / `SemanticShape` / `SemanticTypography` enums (typography → `Font` + a line-spacing helper).
+- On both Android and iOS the top-level semantic groups are `Semantic*`-prefixed so they don't clash with the platform's own `Shape` type/protocol.
 
 ---
 

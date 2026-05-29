@@ -98,7 +98,10 @@ describe('buildAndroid → Tokens.kt', () => {
   });
 
   it('emits a Typography TextStyle with computed absolute line height', () => {
-    expect(kt).toMatch(/object Typography/);
+    // Top-level semantic objects are Semantic*-prefixed (avoid Compose `Shape` clash).
+    expect(kt).toMatch(/object SemanticTypography \{/);
+    expect(kt).toMatch(/object SemanticSpacing \{/);
+    expect(kt).toMatch(/object SemanticShape \{/);
     expect(kt).toMatch(/val bodyMD = TextStyle\(/);
     expect(kt).toMatch(/lineHeight = 24/); // 16 * 1.5
     expect(kt).not.toMatch(/\d\.\d{5,}/); // no float-precision noise like 40.32000000000001

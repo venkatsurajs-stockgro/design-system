@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Generate the `com.stockgro.design.tokens` Jetpack Compose token library — a `Primitives` object, a `SemanticColors` data class with `lightColors()`/`darkColors()` factories, a `LocalSemanticColors` CompositionLocal + `StockGroTheme {}` composable, and `Spacing`/`Shape`/`Typography` objects (typography → `TextStyle`) — into a Maven-publishable Gradle module, from the core's `buildThemeTrees()`.
+**Goal:** Generate the `com.stockgro.design.tokens` Jetpack Compose token library — a `Primitives` object, a `SemanticColors` data class with `lightColors()`/`darkColors()` factories, a `LocalSemanticColors` CompositionLocal + `StockGroTheme {}` composable, and `SemanticSpacing`/`SemanticShape`/`SemanticTypography` objects (typography → `TextStyle`) — into a Maven-publishable Gradle module, from the core's `buildThemeTrees()`.
 
 **Architecture:** Identical engine strategy to the Web plan. Plain Style Dictionary v4 + **our own** custom transforms/formats (no `sd-transforms` — values are pre-resolved). One merged SD input per build: `{ primitive, semantic (light), semanticDark: { colors } }`, `usesDtcg: true`. The custom `ds/compose` format reconstructs nested structures from `dictionary.allTokens` by `path` and emits a single Kotlin file. Two dedicated value transforms handle the non-obvious conversions: color hex → `Color(0xFFRRGGBB)` and percent line-height → unitless multiplier. Units (`.dp` / `.sp` / `Int` ms / `Float` / `FontWeight`) are chosen by **category in the path**.
 
@@ -360,7 +360,10 @@ describe('buildAndroid → Tokens.kt', () => {
   });
 
   it('emits a Typography TextStyle with computed absolute line height', () => {
-    expect(kt).toMatch(/object Typography/);
+    // Top-level semantic objects are Semantic*-prefixed (avoid Compose `Shape` clash).
+    expect(kt).toMatch(/object SemanticTypography \{/);
+    expect(kt).toMatch(/object SemanticSpacing \{/);
+    expect(kt).toMatch(/object SemanticShape \{/);
     expect(kt).toMatch(/val bodyMD = TextStyle\(/); // camelCase('Body-MD') keeps the uppercase 'MD'
     expect(kt).toMatch(/lineHeight = 24/); // 16 * 1.5
     expect(kt).not.toMatch(/\d\.\d{5,}/); // no float-precision noise like 40.32000000000001
@@ -527,12 +530,14 @@ export const composeFormat = {
       `${INDENT}CompositionLocalProvider(LocalSemanticColors provides colors, content = content)\n` +
       '}';
 
-    const spacing = semantic.spacing ? `object Spacing {\n${emitObjectBody(semantic.spacing as Nested, 1)}\n}` : '';
-    const shape = semantic.shape ? `object Shape {\n${emitObjectBody(semantic.shape as Nested, 1)}\n}` : '';
+    // Top-level semantic objects are `Semantic*`-prefixed: a bare `Shape` would clash
+    // with Compose's `Shape` type in consumer files (and keeps parity with the iOS package).
+    const spacing = semantic.spacing ? `object SemanticSpacing {\n${emitObjectBody(semantic.spacing as Nested, 1)}\n}` : '';
+    const shape = semantic.shape ? `object SemanticShape {\n${emitObjectBody(semantic.shape as Nested, 1)}\n}` : '';
     const typographyGroup = (semantic.typography as Nested) ?? {};
     const styles = typographyStyles(typographyGroup);
     const typography =
-      'object Typography {\n' + styles.map((s) => emitTextStyle(s.name, s.group)).join('\n') + '\n}';
+      'object SemanticTypography {\n' + styles.map((s) => emitTextStyle(s.name, s.group)).join('\n') + '\n}';
 
     return [
       HEADER,
@@ -626,7 +631,7 @@ git commit -m "feat(android): add build:android script"
 
 ## Self-Review
 
-- **Spec coverage:** §5 Android (`Primitives`, `SemanticColors` + `lightColors()`/`darkColors()`, `LocalSemanticColors` + `StockGroTheme {}`, `Spacing`/`Shape`/`Typography`, typography → `TextStyle`) → Task 4. §6 transforms: color → `Color(0xFFRRGGBB)`, line-height %→multiplier (Task 2); line-height absolute sp = `fontSize × factor` computed in `emitTextStyle` (Task 4); duration kept as Int ms, dimensions `.dp`, font-size/letter-spacing `.sp` (`composeNumber`, Task 3). §4 module layout + Maven stub (Task 1). §7 golden snapshots (Task 4) and the explicit "Kotlin not compiled here" caveat (top of plan).
+- **Spec coverage:** §5 Android (`Primitives`, `SemanticColors` + `lightColors()`/`darkColors()`, `LocalSemanticColors` + `StockGroTheme {}`, `SemanticSpacing`/`SemanticShape`/`SemanticTypography`, typography → `TextStyle`) → Task 4. §6 transforms: color → `Color(0xFFRRGGBB)`, line-height %→multiplier (Task 2); line-height absolute sp = `fontSize × factor` computed in `emitTextStyle` (Task 4); duration kept as Int ms, dimensions `.dp`, font-size/letter-spacing `.sp` (`composeNumber`, Task 3). §4 module layout + Maven stub (Task 1). §7 golden snapshots (Task 4) and the explicit "Kotlin not compiled here" caveat (top of plan).
 - **Placeholder scan:** none — every step has complete code or an exact command.
 - **Type consistency:** `LeafView`, `Nested`, `toSdInput`, `composeColor`, `composeLineHeight`, `registerAndroidHooks`, `leaves`, `camel`, `kotlinVal`, `kotlinObj`, `spOrDp`, `composeNumber`, `composeValue`, `nest`, `isLeaf`, `emitObjectBody`, `colorFields`, `typographyStyles`, `emitTextStyle`, `composeFormat`, `buildAndroid` are each defined once and used consistently. `spOrDp` and `camel` are module-private; `composeNumber`/`kotlinVal`/`kotlinObj`/`leaves` are exported for unit tests.
 
