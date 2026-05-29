@@ -1,5 +1,4 @@
 import StyleDictionary from 'style-dictionary';
-import type { DesignTokens } from 'style-dictionary/types';
 import type { ValueTransform } from 'style-dictionary/types';
 import type { ThemeTrees } from './types';
 
