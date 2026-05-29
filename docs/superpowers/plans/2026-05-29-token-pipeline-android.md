@@ -220,9 +220,9 @@ describe('composeNumber', () => {
   it('uses Int ms for duration, Float for opacity, FontWeight for weight', () => {
     expect(num(100, ['primitive', 'motion', 'duration', 'fast'])).toBe('100');
     expect(num(0.05, ['primitive', 'effects', 'opacity', 'o5'])).toBe('0.05f');
-    expect(num(700, ['primitive', 'typography', 'font-weight', 'bold'])).toBe('FontWeight(700)');
+    expect(num(700, ['primitive', 'typography', 'font-weight', 'bold'])).toBe('ComposeFontWeight(700)');
     // The `Body.Weight` group uses a `Weight` path segment, not `font-weight`.
-    expect(num(400, ['semantic', 'typography', 'Body', 'Weight', 'Regular'])).toBe('FontWeight(400)');
+    expect(num(400, ['semantic', 'typography', 'Body', 'Weight', 'Regular'])).toBe('ComposeFontWeight(400)');
   });
 });
 ```
@@ -281,7 +281,9 @@ export function composeNumber(l: LeafView): string {
   if (p.includes('opacity')) return `${n}f`;
   if (p.includes('z-index')) return `${n}`;
   // Matches both `font-weight` (Title/Label) and the `Body.Weight` group segment.
-  if (p.some((s) => /weight/i.test(s))) return `FontWeight(${n})`;
+  // ComposeFontWeight is the aliased import (see HEADER) — a bare `FontWeight` would
+  // resolve to the enclosing `object FontWeight` (the primitive group), not the class.
+  if (p.some((s) => /weight/i.test(s))) return `ComposeFontWeight(${n})`;
   if (p.includes('font-size') || p.includes('letter-spacing')) return spOrDp(n, 'sp');
   return spOrDp(n, 'dp');
 }
@@ -363,7 +365,7 @@ describe('buildAndroid → Tokens.kt', () => {
     expect(kt).toMatch(/lineHeight = 24/); // 16 * 1.5
     expect(kt).not.toMatch(/\d\.\d{5,}/); // no float-precision noise like 40.32000000000001
     // Title/Label composites carry a font-weight sub-token (Body composites do not).
-    expect(kt).toMatch(/val titleL = TextStyle\([\s\S]*?fontWeight = FontWeight\(600\),/);
+    expect(kt).toMatch(/val titleL = TextStyle\([\s\S]*?fontWeight = ComposeFontWeight\(600\),/);
   });
 
   it('leaves zero unresolved references', () => {
@@ -462,7 +464,7 @@ function emitTextStyle(name: string, group: Nested): string {
   // (bundled font), not a name string, so consumers supply their own family.
   const lines = [`${INDENT}val ${name} = TextStyle(`];
   if (fontSize !== undefined) lines.push(`${INDENT}${INDENT}fontSize = ${spOrDp(fontSize, 'sp')},`);
-  if (fontWeight !== undefined) lines.push(`${INDENT}${INDENT}fontWeight = FontWeight(${fontWeight}),`);
+  if (fontWeight !== undefined) lines.push(`${INDENT}${INDENT}fontWeight = ComposeFontWeight(${fontWeight}),`);
   if (fontSize !== undefined && lhMultiplier !== undefined) {
     // Round to 2dp: fontSize × (percent/100) is exact to 2dp, but JS float
     // multiplication leaves noise (e.g. 36 × 1.12 = 40.32000000000001).
@@ -484,7 +486,8 @@ const HEADER =
   'import androidx.compose.runtime.staticCompositionLocalOf\n' +
   'import androidx.compose.ui.graphics.Color\n' +
   'import androidx.compose.ui.text.TextStyle\n' +
-  'import androidx.compose.ui.text.font.FontWeight\n' +
+  // Aliased: a generated `object FontWeight` (primitive group) would otherwise shadow this class.
+  'import androidx.compose.ui.text.font.FontWeight as ComposeFontWeight\n' +
   'import androidx.compose.ui.unit.dp\n' +
   'import androidx.compose.ui.unit.sp\n';
 
