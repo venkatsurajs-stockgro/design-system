@@ -74,3 +74,34 @@ describe('buildWeb → tokens.css', () => {
     await expect(css).toMatchFileSnapshot('./golden/tokens.css');
   });
 });
+
+describe('buildWeb → tokens.ts', () => {
+  let ts = '';
+  beforeAll(async () => {
+    await buildWeb();
+    ts = readFileSync('packages/web/src/tokens.ts', 'utf8');
+  });
+
+  it('exports primitives, lightTheme, darkTheme and a Tokens type', () => {
+    expect(ts).toMatch(/export const primitives = \{/);
+    expect(ts).toMatch(/export const lightTheme = \{/);
+    expect(ts).toMatch(/export const darkTheme = \{/);
+    expect(ts).toMatch(/export type Tokens = typeof lightTheme;/);
+  });
+
+  it('camelCases keys, quotes hex strings, keeps dimensions numeric', () => {
+    expect(ts).toMatch(/primary: \{\s*default: "#411edd"/);
+    expect(ts).toMatch(/fontSize: 16/);
+    expect(ts).toMatch(/lineHeight: 1\.5/);
+  });
+
+  it('gives light and dark different semantic colors', () => {
+    const light = ts.match(/lightTheme = (\{[\s\S]*?\}) as const;/)?.[1] ?? '';
+    const dark = ts.match(/darkTheme = (\{[\s\S]*?\}) as const;/)?.[1] ?? '';
+    expect(light).not.toBe(dark);
+  });
+
+  it('matches the committed golden snapshot', async () => {
+    await expect(ts).toMatchFileSnapshot('./golden/tokens.ts');
+  });
+});
