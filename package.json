@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "build": "npm run build:model && npm run build:web && npm run build:android && npm run build:ios",
     "build:model": "tsx build/index.ts",
     "build:web": "tsx build/web.ts",
     "build:android": "tsx build/android.ts",
