@@ -44,3 +44,59 @@ export function registerAndroidHooks(): void {
   StyleDictionary.registerTransform(composeLineHeight);
   registered = true;
 }
+
+import type { Dictionary, TransformedToken } from 'style-dictionary/types';
+
+export interface LeafView {
+  path: string[];
+  value: string | number;
+  type: string;
+}
+
+export function leaves(dictionary: Dictionary): LeafView[] {
+  return dictionary.allTokens.map((t: TransformedToken) => ({
+    path: t.path,
+    value: (t.$value ?? t.value) as string | number,
+    type: (t.$type ?? t.type) as string,
+  }));
+}
+
+function camel(s: string): string {
+  return s
+    .replace(/[-_\s]+(.)?/g, (_m, c: string | undefined) => (c ? c.toUpperCase() : ''))
+    .replace(/^([A-Z])/, (m) => m.toLowerCase());
+}
+
+export function kotlinVal(s: string): string {
+  const c = camel(s);
+  return /^[0-9]/.test(c) ? `_${c}` : c;
+}
+
+export function kotlinObj(s: string): string {
+  const v = kotlinVal(s).replace(/^_/, '');
+  const pascal = v.charAt(0).toUpperCase() + v.slice(1);
+  return /^[0-9]/.test(pascal) ? `_${pascal}` : pascal;
+}
+
+function spOrDp(value: number, suffix: 'sp' | 'dp'): string {
+  return value < 0 ? `(${value}).${suffix}` : `${value}.${suffix}`;
+}
+
+export function composeNumber(l: LeafView): string {
+  const p = l.path;
+  const n = l.value as number;
+  if (p.includes('line-height')) return `${n}f`; // multiplier
+  if (p.includes('duration')) return `${n}`; // Int ms
+  if (p.includes('opacity')) return `${n}f`;
+  if (p.includes('z-index')) return `${n}`;
+  // Matches both `font-weight` (Title/Label) and the `Body.Weight` group segment.
+  if (p.some((s) => /weight/i.test(s))) return `FontWeight(${n})`;
+  if (p.includes('font-size') || p.includes('letter-spacing')) return spOrDp(n, 'sp');
+  return spOrDp(n, 'dp');
+}
+
+export function composeValue(l: LeafView): string {
+  if (l.type === 'color') return String(l.value); // already a Color(...) literal
+  if (l.type === 'text') return JSON.stringify(String(l.value));
+  return composeNumber(l);
+}
