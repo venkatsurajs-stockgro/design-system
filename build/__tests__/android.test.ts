@@ -53,8 +53,8 @@ describe('composeNumber', () => {
   it('uses Int ms for duration, Float for opacity, FontWeight for weight', () => {
     expect(num(100, ['primitive', 'motion', 'duration', 'fast'])).toBe('100');
     expect(num(0.05, ['primitive', 'effects', 'opacity', 'o5'])).toBe('0.05f');
-    expect(num(700, ['primitive', 'typography', 'font-weight', 'bold'])).toBe('FontWeight(700)');
-    expect(num(400, ['semantic', 'typography', 'Body', 'Weight', 'Regular'])).toBe('FontWeight(400)');
+    expect(num(700, ['primitive', 'typography', 'font-weight', 'bold'])).toBe('ComposeFontWeight(700)');
+    expect(num(400, ['semantic', 'typography', 'Body', 'Weight', 'Regular'])).toBe('ComposeFontWeight(400)');
   });
 });
 
@@ -102,7 +102,7 @@ describe('buildAndroid → Tokens.kt', () => {
     expect(kt).toMatch(/val bodyMD = TextStyle\(/);
     expect(kt).toMatch(/lineHeight = 24/); // 16 * 1.5
     expect(kt).not.toMatch(/\d\.\d{5,}/); // no float-precision noise like 40.32000000000001
-    expect(kt).toMatch(/val titleL = TextStyle\([\s\S]*?fontWeight = FontWeight\(600\),/);
+    expect(kt).toMatch(/val titleL = TextStyle\([\s\S]*?fontWeight = ComposeFontWeight\(600\),/);
   });
 
   it('leaves zero unresolved references', () => {

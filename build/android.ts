@@ -91,7 +91,7 @@ export function composeNumber(l: LeafView): string {
   if (p.includes('opacity')) return `${n}f`;
   if (p.includes('z-index')) return `${n}`;
   // Matches both `font-weight` (Title/Label) and the `Body.Weight` group segment.
-  if (p.some((s) => /weight/i.test(s))) return `FontWeight(${n})`;
+  if (p.some((s) => /weight/i.test(s))) return `ComposeFontWeight(${n})`;
   if (p.includes('font-size') || p.includes('letter-spacing')) return spOrDp(n, 'sp');
   return spOrDp(n, 'dp');
 }
@@ -179,7 +179,7 @@ function emitTextStyle(name: string, group: Nested): string {
   // (bundled font), not a name string, so consumers supply their own family.
   const lines = [`${INDENT}val ${name} = TextStyle(`];
   if (fontSize !== undefined) lines.push(`${INDENT}${INDENT}fontSize = ${spOrDp(fontSize, 'sp')},`);
-  if (fontWeight !== undefined) lines.push(`${INDENT}${INDENT}fontWeight = FontWeight(${fontWeight}),`);
+  if (fontWeight !== undefined) lines.push(`${INDENT}${INDENT}fontWeight = ComposeFontWeight(${fontWeight}),`);
   if (fontSize !== undefined && lhMultiplier !== undefined) {
     const lineHeight = Math.round(fontSize * lhMultiplier * 100) / 100;
     lines.push(`${INDENT}${INDENT}lineHeight = ${spOrDp(lineHeight, 'sp')},`);
@@ -199,7 +199,7 @@ const HEADER =
   'import androidx.compose.runtime.staticCompositionLocalOf\n' +
   'import androidx.compose.ui.graphics.Color\n' +
   'import androidx.compose.ui.text.TextStyle\n' +
-  'import androidx.compose.ui.text.font.FontWeight\n' +
+  'import androidx.compose.ui.text.font.FontWeight as ComposeFontWeight\n' +
   'import androidx.compose.ui.unit.dp\n' +
   'import androidx.compose.ui.unit.sp\n';
 
