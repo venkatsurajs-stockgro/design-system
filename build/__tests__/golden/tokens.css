@@ -459,10 +459,10 @@
   --ds-semantic-typography-body-3-xs-font-size: 8px;
   --ds-semantic-typography-body-3-xs-line-height: 1.25;
   --ds-semantic-typography-body-3-xs-letter-spacing: 0.2px;
-  --ds-semantic-typography-body-weight-light: 300px;
-  --ds-semantic-typography-body-weight-regular: 400px;
-  --ds-semantic-typography-body-weight-semi-bold: 600px;
-  --ds-semantic-typography-body-weight-bold: 700px;
+  --ds-semantic-typography-body-weight-light: 300;
+  --ds-semantic-typography-body-weight-regular: 400;
+  --ds-semantic-typography-body-weight-semi-bold: 600;
+  --ds-semantic-typography-body-weight-bold: 700;
   --ds-semantic-typography-title-7-xl-font-family: Inter;
   --ds-semantic-typography-title-7-xl-font-size: 72px;
   --ds-semantic-typography-title-7-xl-font-weight: 700;

@@ -65,7 +65,7 @@ function cssValue(l: LeafView): string {
   if (l.type === 'color' || l.type === 'text') return String(l.value);
   if (l.path.includes('line-height')) return String(l.value); // already a multiplier
   if (l.path.includes('duration')) return `${l.value}ms`;
-  if (l.path.includes('opacity') || l.path.includes('z-index') || l.path.includes('font-weight')) {
+  if (l.path.includes('opacity') || l.path.includes('z-index') || l.path.some((s) => /weight/i.test(s))) {
     return String(l.value);
   }
   return `${l.value}px`;

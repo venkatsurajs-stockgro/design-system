@@ -61,6 +61,12 @@ describe('buildWeb → tokens.css', () => {
     expect(css).toMatch(/\[data-theme="dark"\] \{[^}]*--ds-semantic-colors-bg-default:/s);
   });
 
+  it('emits font-weight tokens (incl. the Body.Weight group) as bare numbers', () => {
+    expect(css).toMatch(/--ds-semantic-typography-body-weight-regular: 400;/);
+    expect(css).toMatch(/--ds-primitive-typography-font-weight-bold: 700;/);
+    expect(css).not.toMatch(/weight[\w-]*: \d+px;/i);
+  });
+
   it('leaves zero unresolved references', () => {
     expect(css).not.toMatch(/\{[A-Za-z]/);
   });
