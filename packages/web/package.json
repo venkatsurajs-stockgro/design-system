@@ -1,0 +1,17 @@
+{
+  "name": "@stockgro/design-tokens",
+  "version": "1.0.0",
+  "description": "StockGro design tokens for web (CSS custom properties + typed TS).",
+  "type": "module",
+  "main": "src/tokens.ts",
+  "types": "src/tokens.ts",
+  "exports": {
+    ".": "./src/tokens.ts",
+    "./css": "./src/tokens.css"
+  },
+  "files": ["src"],
+  "sideEffects": ["*.css"],
+  "publishConfig": {
+    "access": "public"
+  }
+}
