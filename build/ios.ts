@@ -67,3 +67,50 @@ export function registerIosHooks(): void {
   StyleDictionary.registerTransform(swiftDuration);
   registered = true;
 }
+
+import type { Dictionary, TransformedToken } from 'style-dictionary/types';
+
+export interface LeafView {
+  path: string[];
+  value: string | number;
+  type: string;
+}
+
+export function leaves(dictionary: Dictionary): LeafView[] {
+  return dictionary.allTokens.map((t: TransformedToken) => ({
+    path: t.path,
+    value: (t.$value ?? t.value) as string | number,
+    type: (t.$type ?? t.type) as string,
+  }));
+}
+
+function camel(s: string): string {
+  return s
+    .replace(/[-_\s]+(.)?/g, (_m, c: string | undefined) => (c ? c.toUpperCase() : ''))
+    .replace(/^([A-Z])/, (m) => m.toLowerCase());
+}
+
+export function swiftLet(s: string): string {
+  const c = camel(s);
+  return /^[0-9]/.test(c) ? `v${c}` : c;
+}
+
+export function swiftType_(s: string): string {
+  const v = camel(s);
+  const p = v.charAt(0).toUpperCase() + v.slice(1);
+  return /^[0-9]/.test(p) ? `_${p}` : p;
+}
+
+/** Decide the Swift annotation + value literal for a leaf. */
+export function swiftLeaf(l: LeafView): { type: string | undefined; value: string } {
+  if (l.type === 'color') return { type: undefined, value: String(l.value) }; // already a Color(...) literal
+  if (l.type === 'text') return { type: undefined, value: JSON.stringify(String(l.value)) };
+  const p = l.path;
+  const n = String(l.value);
+  if (p.includes('line-height') || p.includes('duration') || p.includes('opacity')) {
+    return { type: 'Double', value: n };
+  }
+  // `/weight/i` matches both `font-weight` (Title/Label) and the `Body.Weight` group segment.
+  if (p.includes('z-index') || p.some((s) => /weight/i.test(s))) return { type: 'Int', value: n };
+  return { type: 'CGFloat', value: n }; // font-size, letter-spacing, spacing, radius, border, etc.
+}
