@@ -1,6 +1,7 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeAll } from 'vitest';
 import { swiftColor, swiftLineHeight, swiftDuration, toSdInput, swiftType_, swiftLet, swiftLeaf } from '../ios';
 import { buildThemeTrees } from '../preprocess';
+import { existsSync, readFileSync, rmSync } from 'node:fs';
 
 describe('toSdInput', () => {
   const input = toSdInput(buildThemeTrees('tokens/source.json')) as any;
@@ -70,5 +71,61 @@ describe('swiftLeaf', () => {
       value: 'Color(red: 0, green: 0, blue: 0, opacity: 1)',
     });
     expect(swiftLeaf({ value: 'Inter', type: 'text', path: ['f'] })).toEqual({ type: undefined, value: '"Inter"' });
+  });
+});
+
+import { buildIos } from '../ios';
+
+const SWIFT = 'packages/ios/Sources/DesignTokens/DesignTokens.swift';
+
+describe('buildIos → DesignTokens.swift', () => {
+  let src = '';
+  beforeAll(async () => {
+    rmSync('packages/ios/Sources', { recursive: true, force: true });
+    await buildIos();
+    src = readFileSync(SWIFT, 'utf8');
+  });
+
+  it('writes the file with import + auto-generated header', () => {
+    expect(existsSync(SWIFT)).toBe(true);
+    expect(src).toMatch(/AUTO-GENERATED/);
+    expect(src).toContain('import SwiftUI');
+  });
+
+  it('emits a Primitives enum with Color literals', () => {
+    expect(src).toContain('public enum Primitives');
+    expect(src).toMatch(/Color\(red: 0\.255, green: 0\.118, blue: 0\.867, opacity: 1\)/);
+  });
+
+  it('emits SemanticColors with light/dark instances that differ', () => {
+    expect(src).toMatch(/public struct SemanticColors/);
+    expect(src).toMatch(/public static let light = SemanticColors\(/);
+    expect(src).toMatch(/public static let dark = SemanticColors\(/);
+    const light = src.match(/static let light = SemanticColors\(([\s\S]*?)\n {4}\)/)?.[1] ?? 'L';
+    const dark = src.match(/static let dark = SemanticColors\(([\s\S]*?)\n {4}\)/)?.[1] ?? 'D';
+    expect(light).not.toBe(dark);
+  });
+
+  it('emits the Theme environment + stockGroTheme modifier', () => {
+    expect(src).toContain('EnvironmentKey');
+    expect(src).toContain('var stockGroColors: SemanticColors');
+    expect(src).toContain('func stockGroTheme(');
+  });
+
+  it('emits Typography Font + weight + line-spacing helper, and seconds for duration', () => {
+    expect(src).toMatch(/public enum Typography/);
+    expect(src).toMatch(/static let bodyMD = Font\.custom\("Inter", size: 16\)/);
+    expect(src).toMatch(/static let bodyMDLineSpacing: CGFloat = 8/); // 16 * (1.5 - 1)
+    expect(src).toMatch(/static let fast: Double = 0\.1/); // duration ms → s
+    // Title/Label composites carry a font-weight → baked into the Font as .weight(...)
+    expect(src).toMatch(/static let titleL = Font\.custom\("Inter", size: \d+\)\.weight\(\.semibold\)/);
+  });
+
+  it('leaves zero unresolved references', () => {
+    expect(src).not.toMatch(/\{[A-Za-z][\w.-]*\}/);
+  });
+
+  it('matches the committed golden snapshot', async () => {
+    await expect(src).toMatchFileSnapshot('./golden/DesignTokens.swift');
   });
 });
