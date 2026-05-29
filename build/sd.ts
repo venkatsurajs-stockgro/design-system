@@ -1,4 +1,5 @@
 import StyleDictionary from 'style-dictionary';
+import type { DesignTokens } from 'style-dictionary/types';
 import { register } from '@tokens-studio/sd-transforms';
 import type { ThemeTree } from './types';
 
@@ -16,7 +17,7 @@ function ensureRegistered(): void {
 export async function smokeBuild(tree: ThemeTree, destination: string): Promise<void> {
   ensureRegistered();
   const sd = new StyleDictionary({
-    tokens: tree as unknown as Record<string, unknown>,
+    tokens: tree as unknown as DesignTokens,
     usesDtcg: true,
     log: { verbosity: 'silent' },
     platforms: {
