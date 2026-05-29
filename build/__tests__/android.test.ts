@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeAll } from 'vitest';
 import { composeColor, composeLineHeight } from '../android';
 import { toSdInput } from '../android';
 import { buildThemeTrees } from '../preprocess';
@@ -55,5 +55,59 @@ describe('composeNumber', () => {
     expect(num(0.05, ['primitive', 'effects', 'opacity', 'o5'])).toBe('0.05f');
     expect(num(700, ['primitive', 'typography', 'font-weight', 'bold'])).toBe('FontWeight(700)');
     expect(num(400, ['semantic', 'typography', 'Body', 'Weight', 'Regular'])).toBe('FontWeight(400)');
+  });
+});
+
+import { existsSync, readFileSync, rmSync } from 'node:fs';
+import { buildAndroid } from '../android';
+
+const KT = 'packages/android/src/main/kotlin/com/stockgro/design/tokens/Tokens.kt';
+
+describe('buildAndroid → Tokens.kt', () => {
+  let kt = '';
+  beforeAll(async () => {
+    rmSync('packages/android/src/main/kotlin', { recursive: true, force: true });
+    await buildAndroid();
+    kt = readFileSync(KT, 'utf8');
+  });
+
+  it('writes the file with package + auto-generated header', () => {
+    expect(existsSync(KT)).toBe(true);
+    expect(kt).toMatch(/AUTO-GENERATED/);
+    expect(kt).toContain('package com.stockgro.design.tokens');
+  });
+
+  it('emits Primitives with Compose Color literals', () => {
+    expect(kt).toContain('object Primitives');
+    expect(kt).toContain('Color(0xFF411EDD)');
+  });
+
+  it('emits SemanticColors with light/dark factories that differ', () => {
+    expect(kt).toMatch(/data class SemanticColors\(/);
+    expect(kt).toMatch(/fun lightColors\(\): SemanticColors/);
+    expect(kt).toMatch(/fun darkColors\(\): SemanticColors/);
+    const light = kt.match(/fun lightColors\(\): SemanticColors = SemanticColors\(([\s\S]*?)\n\)/)?.[1] ?? 'L';
+    const dark = kt.match(/fun darkColors\(\): SemanticColors = SemanticColors\(([\s\S]*?)\n\)/)?.[1] ?? 'D';
+    expect(light).not.toBe(dark);
+  });
+
+  it('emits the theme machinery', () => {
+    expect(kt).toContain('val LocalSemanticColors');
+    expect(kt).toContain('fun StockGroTheme(');
+    expect(kt).toContain('isSystemInDarkTheme()');
+  });
+
+  it('emits a Typography TextStyle with computed absolute line height', () => {
+    expect(kt).toMatch(/object Typography/);
+    expect(kt).toMatch(/val bodyMD = TextStyle\(/);
+    expect(kt).toMatch(/lineHeight = 24/); // 16 * 1.5
+  });
+
+  it('leaves zero unresolved references', () => {
+    expect(kt).not.toMatch(/\{[A-Za-z][\w.]*\}/);
+  });
+
+  it('matches the committed golden snapshot', async () => {
+    await expect(kt).toMatchFileSnapshot('./golden/Tokens.kt');
   });
 });
