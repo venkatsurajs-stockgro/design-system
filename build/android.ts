@@ -62,7 +62,7 @@ export function leaves(dictionary: Dictionary): LeafView[] {
   }));
 }
 
-function camel(s: string): string {
+export function camel(s: string): string {
   return s
     .replace(/[-_\s]+(.)?/g, (_m, c: string | undefined) => (c ? c.toUpperCase() : ''))
     .replace(/^([A-Z])/, (m) => m.toLowerCase());
