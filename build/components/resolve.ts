@@ -27,10 +27,14 @@ export function buildValidPaths(): ValidPaths {
 }
 
 function isSlotDict(node: RawNode): node is RawSlotDict {
+  if (typeof node !== 'object' || node === null) return false;
   return Object.values(node).every((v) => v === null || typeof v === 'string');
 }
 
 function resolveSlots(component: string, dict: RawSlotDict, valid: ValidPaths): ResolvedSlot[] {
+  if (Object.keys(dict).length === 0) {
+    throw new Error(`Empty slot dict in '${component}' — every leaf must declare at least one slot`);
+  }
   const out: ResolvedSlot[] = [];
   for (const [slot, ref] of Object.entries(dict)) {
     if (ref === null) continue;

@@ -89,4 +89,25 @@ describe('resolveComponent', () => {
     expect(bg?.category).toBe('colors');
     expect(bg?.themeDependent).toBe(true);
   });
+
+  it('throws when a value is a bare string where a branch is expected (malformed input)', () => {
+    const raw = { Button: 'primary/default' } as unknown as RawComponent;
+    expect(() => resolveComponent(raw, valid)).toThrow();
+    // Specifically: should NOT throw the misleading "Unknown slot '0'" error.
+    try { resolveComponent(raw, valid); } catch (e) {
+      expect((e as Error).message).not.toMatch(/Unknown slot '0'/);
+    }
+  });
+
+  it('throws on an empty slot dict but still accepts an all-null slot dict as valid (empty leaf)', () => {
+    const empty = { Button: { Primary: { Small: { Default: {} } } } } as RawComponent;
+    expect(() => resolveComponent(empty, valid)).toThrow(
+      /Empty slot dict in 'Button' — every leaf must declare at least one slot/,
+    );
+
+    const allNull = { Button: { Primary: { Small: { Default: { background: null, focusRing: null } } } } } as RawComponent;
+    const model = resolveComponent(allNull, valid);
+    const leaf = (model.tree as any).Primary.Small.Default as ResolvedSlot[];
+    expect(leaf).toEqual([]); // valid: null refs are omitted; the dict had slot keys, just all null
+  });
 });
