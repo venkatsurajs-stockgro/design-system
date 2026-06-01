@@ -885,55 +885,163 @@ public enum SemanticShape {
     }
 }
 
+public struct TypographyStyle {
+    public let font: Font
+    public let fontSize: CGFloat
+    public let lineHeight: CGFloat
+    public let letterSpacing: CGFloat
+    public let lineSpacing: CGFloat
+}
+
 public enum SemanticTypography {
-    public static let body4XL = Font.custom("Inter", size: 36)
-    public static let body4XLLineSpacing: CGFloat = 4.32
-    public static let body3XL = Font.custom("Inter", size: 30)
-    public static let body3XLLineSpacing: CGFloat = 6
-    public static let body2XL = Font.custom("Inter", size: 24)
-    public static let body2XLLineSpacing: CGFloat = 7.2
-    public static let bodyXL = Font.custom("Inter", size: 20)
-    public static let bodyXLLineSpacing: CGFloat = 8
-    public static let bodyLG = Font.custom("Inter", size: 18)
-    public static let bodyLGLineSpacing: CGFloat = 10.8
-    public static let bodyMD = Font.custom("Inter", size: 16)
-    public static let bodyMDLineSpacing: CGFloat = 8
-    public static let bodySM = Font.custom("Inter", size: 14)
-    public static let bodySMLineSpacing: CGFloat = 6.02
-    public static let bodyXS = Font.custom("Inter", size: 12)
-    public static let bodyXSLineSpacing: CGFloat = 4.8
-    public static let body2XS = Font.custom("Inter", size: 10)
-    public static let body2XSLineSpacing: CGFloat = 3.3
-    public static let body3XS = Font.custom("Inter", size: 8)
-    public static let body3XSLineSpacing: CGFloat = 2
-    public static let title7XL = Font.custom("Inter", size: 72).weight(.bold)
-    public static let title7XLLineSpacing: CGFloat = 0
-    public static let title6XL = Font.custom("Inter", size: 60).weight(.bold)
-    public static let title6XLLineSpacing: CGFloat = 1.8
-    public static let title5XL = Font.custom("Inter", size: 48).weight(.bold)
-    public static let title5XLLineSpacing: CGFloat = 2.88
-    public static let title4XL = Font.custom("Inter", size: 36).weight(.bold)
-    public static let title4XLLineSpacing: CGFloat = 3.6
-    public static let title3XL = Font.custom("Inter", size: 30).weight(.semibold)
-    public static let title3XLLineSpacing: CGFloat = 5.1
-    public static let title2XL = Font.custom("Inter", size: 24).weight(.semibold)
-    public static let title2XLLineSpacing: CGFloat = 4.8
-    public static let titleXL = Font.custom("Inter", size: 20).weight(.semibold)
-    public static let titleXLLineSpacing: CGFloat = 5
-    public static let titleL = Font.custom("Inter", size: 18).weight(.semibold)
-    public static let titleLLineSpacing: CGFloat = 4.5
-    public static let titleM = Font.custom("Inter", size: 16).weight(.semibold)
-    public static let titleMLineSpacing: CGFloat = 4.8
-    public static let titleS = Font.custom("Inter", size: 14).weight(.semibold)
-    public static let titleSLineSpacing: CGFloat = 4.62
-    public static let titleXS = Font.custom("Inter", size: 12).weight(.medium)
-    public static let titleXSLineSpacing: CGFloat = 3.96
-    public static let title2XS = Font.custom("Inter", size: 10).weight(.medium)
-    public static let title2XSLineSpacing: CGFloat = 4
-    public static let labelL = Font.custom("Inter", size: 14).weight(.semibold)
-    public static let labelLLineSpacing: CGFloat = 4.2
-    public static let labelM = Font.custom("Inter", size: 12).weight(.semibold)
-    public static let labelMLineSpacing: CGFloat = 2.4
-    public static let labelS = Font.custom("Inter", size: 10).weight(.semibold)
-    public static let labelSLineSpacing: CGFloat = 2
+    public static let body4XL = TypographyStyle(
+        font: Font.custom("Inter", size: 36),
+        fontSize: 36,
+        lineHeight: 1.12,
+        letterSpacing: -0.5,
+        lineSpacing: 4.32)
+    public static let body3XL = TypographyStyle(
+        font: Font.custom("Inter", size: 30),
+        fontSize: 30,
+        lineHeight: 1.2,
+        letterSpacing: -0.25,
+        lineSpacing: 6)
+    public static let body2XL = TypographyStyle(
+        font: Font.custom("Inter", size: 24),
+        fontSize: 24,
+        lineHeight: 1.3,
+        letterSpacing: 0,
+        lineSpacing: 7.2)
+    public static let bodyXL = TypographyStyle(
+        font: Font.custom("Inter", size: 20),
+        fontSize: 20,
+        lineHeight: 1.4,
+        letterSpacing: 0,
+        lineSpacing: 8)
+    public static let bodyLG = TypographyStyle(
+        font: Font.custom("Inter", size: 18),
+        fontSize: 18,
+        lineHeight: 1.6,
+        letterSpacing: 0,
+        lineSpacing: 10.8)
+    public static let bodyMD = TypographyStyle(
+        font: Font.custom("Inter", size: 16),
+        fontSize: 16,
+        lineHeight: 1.5,
+        letterSpacing: 0,
+        lineSpacing: 8)
+    public static let bodySM = TypographyStyle(
+        font: Font.custom("Inter", size: 14),
+        fontSize: 14,
+        lineHeight: 1.43,
+        letterSpacing: 0,
+        lineSpacing: 6.02)
+    public static let bodyXS = TypographyStyle(
+        font: Font.custom("Inter", size: 12),
+        fontSize: 12,
+        lineHeight: 1.4,
+        letterSpacing: 0.1,
+        lineSpacing: 4.8)
+    public static let body2XS = TypographyStyle(
+        font: Font.custom("Inter", size: 10),
+        fontSize: 10,
+        lineHeight: 1.33,
+        letterSpacing: 0.1,
+        lineSpacing: 3.3)
+    public static let body3XS = TypographyStyle(
+        font: Font.custom("Inter", size: 8),
+        fontSize: 8,
+        lineHeight: 1.25,
+        letterSpacing: 0.2,
+        lineSpacing: 2)
+    public static let title7XL = TypographyStyle(
+        font: Font.custom("Inter", size: 72).weight(.bold),
+        fontSize: 72,
+        lineHeight: 1,
+        letterSpacing: -2,
+        lineSpacing: 0)
+    public static let title6XL = TypographyStyle(
+        font: Font.custom("Inter", size: 60).weight(.bold),
+        fontSize: 60,
+        lineHeight: 1.03,
+        letterSpacing: -1.75,
+        lineSpacing: 1.8)
+    public static let title5XL = TypographyStyle(
+        font: Font.custom("Inter", size: 48).weight(.bold),
+        fontSize: 48,
+        lineHeight: 1.06,
+        letterSpacing: -1.5,
+        lineSpacing: 2.88)
+    public static let title4XL = TypographyStyle(
+        font: Font.custom("Inter", size: 36).weight(.bold),
+        fontSize: 36,
+        lineHeight: 1.1,
+        letterSpacing: -1,
+        lineSpacing: 3.6)
+    public static let title3XL = TypographyStyle(
+        font: Font.custom("Inter", size: 30).weight(.semibold),
+        fontSize: 30,
+        lineHeight: 1.17,
+        letterSpacing: -0.5,
+        lineSpacing: 5.1)
+    public static let title2XL = TypographyStyle(
+        font: Font.custom("Inter", size: 24).weight(.semibold),
+        fontSize: 24,
+        lineHeight: 1.2,
+        letterSpacing: -0.5,
+        lineSpacing: 4.8)
+    public static let titleXL = TypographyStyle(
+        font: Font.custom("Inter", size: 20).weight(.semibold),
+        fontSize: 20,
+        lineHeight: 1.25,
+        letterSpacing: 0,
+        lineSpacing: 5)
+    public static let titleL = TypographyStyle(
+        font: Font.custom("Inter", size: 18).weight(.semibold),
+        fontSize: 18,
+        lineHeight: 1.25,
+        letterSpacing: 0,
+        lineSpacing: 4.5)
+    public static let titleM = TypographyStyle(
+        font: Font.custom("Inter", size: 16).weight(.semibold),
+        fontSize: 16,
+        lineHeight: 1.3,
+        letterSpacing: 0,
+        lineSpacing: 4.8)
+    public static let titleS = TypographyStyle(
+        font: Font.custom("Inter", size: 14).weight(.semibold),
+        fontSize: 14,
+        lineHeight: 1.33,
+        letterSpacing: 0.25,
+        lineSpacing: 4.62)
+    public static let titleXS = TypographyStyle(
+        font: Font.custom("Inter", size: 12).weight(.medium),
+        fontSize: 12,
+        lineHeight: 1.33,
+        letterSpacing: 0.5,
+        lineSpacing: 3.96)
+    public static let title2XS = TypographyStyle(
+        font: Font.custom("Inter", size: 10).weight(.medium),
+        fontSize: 10,
+        lineHeight: 1.4,
+        letterSpacing: 1,
+        lineSpacing: 4)
+    public static let labelL = TypographyStyle(
+        font: Font.custom("Inter", size: 14).weight(.semibold),
+        fontSize: 14,
+        lineHeight: 1.3,
+        letterSpacing: 1,
+        lineSpacing: 4.2)
+    public static let labelM = TypographyStyle(
+        font: Font.custom("Inter", size: 12).weight(.semibold),
+        fontSize: 12,
+        lineHeight: 1.2,
+        letterSpacing: 1,
+        lineSpacing: 2.4)
+    public static let labelS = TypographyStyle(
+        font: Font.custom("Inter", size: 10).weight(.semibold),
+        fontSize: 10,
+        lineHeight: 1.2,
+        letterSpacing: 2,
+        lineSpacing: 2)
 }

@@ -198,7 +198,7 @@ function swiftFontWeight(n: number): string {
   return map[n] ?? '.regular';
 }
 
-function emitFont(name: string, group: Nested): string {
+function emitTypographyStyle(name: string, group: Nested): string {
   const get = (sub: string): LeafView | undefined => {
     const hit = group[sub];
     return hit && isLeaf(hit) ? hit : undefined;
@@ -207,16 +207,19 @@ function emitFont(name: string, group: Nested): string {
   const fontSize = get('font-size')?.value as number | undefined;
   const fontWeight = get('font-weight')?.value as number | undefined;
   const lhMultiplier = get('line-height')?.value as number | undefined; // already ÷100
-  const lines: string[] = [];
-  if (fontSize !== undefined) {
-    const weight = fontWeight !== undefined ? `.weight(${swiftFontWeight(fontWeight)})` : '';
-    lines.push(`${INDENT}public static let ${swiftLet(name)} = Font.custom("${family}", size: ${fontSize})${weight}`);
-    if (lhMultiplier !== undefined) {
-      const extra = Math.round(fontSize * (lhMultiplier - 1) * 1000) / 1000;
-      lines.push(`${INDENT}public static let ${swiftLet(name)}LineSpacing: CGFloat = ${extra}`);
-    }
-  }
-  return lines.join('\n');
+  const letterSpacing = (get('letter-spacing')?.value as number | undefined) ?? 0;
+  if (fontSize === undefined) return '';
+  const weight = fontWeight !== undefined ? `.weight(${swiftFontWeight(fontWeight)})` : '';
+  const lh = lhMultiplier ?? 1;
+  const lineSpacing = Math.round(fontSize * (lh - 1) * 1000) / 1000;
+  return (
+    `${INDENT}public static let ${swiftLet(name)} = TypographyStyle(\n` +
+    `${INDENT}${INDENT}font: Font.custom("${family}", size: ${fontSize})${weight},\n` +
+    `${INDENT}${INDENT}fontSize: ${fontSize},\n` +
+    `${INDENT}${INDENT}lineHeight: ${lh},\n` +
+    `${INDENT}${INDENT}letterSpacing: ${letterSpacing},\n` +
+    `${INDENT}${INDENT}lineSpacing: ${lineSpacing})`
+  );
 }
 
 const HEADER =
@@ -268,8 +271,18 @@ export const swiftFormat = {
       : '';
     const shape = semantic.shape ? `public enum SemanticShape {\n${emitEnumBody(semantic.shape as Nested, 1)}\n}` : '';
     const styles = typographyStyles((semantic.typography as Nested) ?? {});
+    const typographyStyleStruct =
+      'public struct TypographyStyle {\n' +
+      `${INDENT}public let font: Font\n` +
+      `${INDENT}public let fontSize: CGFloat\n` +
+      `${INDENT}public let lineHeight: CGFloat\n` +
+      `${INDENT}public let letterSpacing: CGFloat\n` +
+      `${INDENT}public let lineSpacing: CGFloat\n` +
+      '}';
     const typography =
-      'public enum SemanticTypography {\n' + styles.map((s) => emitFont(s.name, s.group)).join('\n') + '\n}';
+      'public enum SemanticTypography {\n' +
+      styles.map((s) => emitTypographyStyle(s.name, s.group)).join('\n') +
+      '\n}';
 
     return [
       HEADER,
@@ -278,6 +291,7 @@ export const swiftFormat = {
       theme,
       spacing,
       shape,
+      typographyStyleStruct,
       typography,
     ]
       .filter(Boolean)

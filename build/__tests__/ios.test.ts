@@ -116,13 +116,21 @@ describe('buildIos → DesignTokens.swift', () => {
     expect(src).toContain('func stockGroTheme(');
   });
 
-  it('emits Typography Font + weight + line-spacing helper, and seconds for duration', () => {
+  it('emits granular TypographyStyle scales and seconds for duration', () => {
+    expect(src).toMatch(/public struct TypographyStyle \{/);
+    expect(src).toMatch(/public let font: Font/);
+    expect(src).toMatch(/public let fontSize: CGFloat/);
+    expect(src).toMatch(/public let lineHeight: CGFloat/);
+    expect(src).toMatch(/public let letterSpacing: CGFloat/);
+    expect(src).toMatch(/public let lineSpacing: CGFloat/);
     expect(src).toMatch(/public enum SemanticTypography \{/);
-    expect(src).toMatch(/static let bodyMD = Font\.custom\("Inter", size: 16\)/);
-    expect(src).toMatch(/static let bodyMDLineSpacing: CGFloat = 8/); // 16 * (1.5 - 1)
+    expect(src).toMatch(/static let bodyMD = TypographyStyle\(/);
+    expect(src).toMatch(/font: Font\.custom\("Inter", size: 16\)/);
+    expect(src).toMatch(/fontSize: 16/);
+    // Title/Label composites carry font-weight → baked into the Font.
+    expect(src).toMatch(/static let titleL = TypographyStyle\(/);
+    expect(src).toMatch(/font: Font\.custom\("Inter", size: \d+\)\.weight\(\.semibold\)/);
     expect(src).toMatch(/static let fast: Double = 0\.1/); // duration ms → s
-    // Title/Label composites carry a font-weight → baked into the Font as .weight(...)
-    expect(src).toMatch(/static let titleL = Font\.custom\("Inter", size: \d+\)\.weight\(\.semibold\)/);
     expect(src).toMatch(/public enum SemanticSpacing \{/);
     expect(src).toMatch(/public enum SemanticShape \{/);
   });
