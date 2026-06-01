@@ -47,6 +47,7 @@ describe('androidRef', () => {
 describe('iosRef', () => {
   it('colors come from the `colors: SemanticColors` parameter', () => {
     expect(iosRef('colors', ['primary', 'default'])).toBe('colors.primaryDefault');
+    expect(iosRef('colors', ['error', 'bg', 'pressed'])).toBe('colors.errorBgPressed');
   });
   it('spacing nests through PascalCase enums, leaf is swiftLet', () => {
     expect(iosRef('spacing', ['padding', '16'])).toBe('SemanticSpacing.Padding.v16');
