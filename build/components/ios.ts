@@ -7,33 +7,12 @@ import { resolveComponent, buildValidPaths } from './resolve';
 import { iosRef } from './refs';
 import { slotCategory } from './slots';
 import type { ComponentModel, ResolvedSlot, StyleTree } from './types';
+import { pascal, allSlots, axisValues } from './utils';
 
 const INDENT = '    ';
 
-function pascal(s: string): string {
-  return s.charAt(0).toUpperCase() + s.slice(1);
-}
-
 function swiftTypeForSlot(component: string, slot: string): string {
   return slotCategory(component, slot) === 'colors' ? 'Color?' : 'CGFloat';
-}
-
-function allSlots(tree: StyleTree, into = new Set<string>()): Set<string> {
-  if (Array.isArray(tree)) {
-    for (const s of tree as ResolvedSlot[]) into.add(s.slot);
-  } else {
-    for (const v of Object.values(tree)) allSlots(v, into);
-  }
-  return into;
-}
-
-function axisValues(tree: StyleTree, depth: number, out: Set<string>[]): void {
-  if (Array.isArray(tree)) return;
-  out[depth] ??= new Set();
-  for (const [key, child] of Object.entries(tree)) {
-    out[depth].add(key);
-    axisValues(child, depth + 1, out);
-  }
 }
 
 function caseName(s: string): string {

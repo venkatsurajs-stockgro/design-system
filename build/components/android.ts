@@ -7,36 +7,15 @@ import { resolveComponent, buildValidPaths } from './resolve';
 import { androidRef } from './refs';
 import { slotCategory } from './slots';
 import type { ComponentModel, ResolvedSlot, StyleTree } from './types';
+import { pascal, allSlots, axisValues } from './utils';
 
 const INDENT = '    ';
-
-function pascal(s: string): string {
-  return s.charAt(0).toUpperCase() + s.slice(1);
-}
 
 function ktTypeForSlot(component: string, slot: string): string {
   const cat = slotCategory(component, slot);
   if (cat === 'colors') return 'Color?';
   if (cat === 'typography') return 'TextUnit';
   return 'Dp'; // spacing | shape
-}
-
-function allSlots(tree: StyleTree, into = new Set<string>()): Set<string> {
-  if (Array.isArray(tree)) {
-    for (const s of tree as ResolvedSlot[]) into.add(s.slot);
-  } else {
-    for (const v of Object.values(tree)) allSlots(v, into);
-  }
-  return into;
-}
-
-function axisValues(tree: StyleTree, depth: number, out: Set<string>[]): void {
-  if (Array.isArray(tree)) return;
-  out[depth] ??= new Set();
-  for (const [key, child] of Object.entries(tree)) {
-    out[depth].add(key);
-    axisValues(child, depth + 1, out);
-  }
 }
 
 function emitDataClass(component: string, slots: string[]): string {
