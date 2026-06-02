@@ -47,7 +47,7 @@ describe('buildComponentsWeb → button.ts', () => {
     await buildWeb(); // make sure tokens.css is up to date
     const css = readFileSync(TOKENS_CSS, 'utf8');
     const defined = new Set(Array.from(css.matchAll(/(--ds-[\w-]+):/g)).map((m) => m[1]));
-    const referenced = Array.from(src.matchAll(/var\((--ds-[\w-]+)\)/g)).map((m) => m[1]);
+    const referenced = Array.from(src.matchAll(/var\((--ds-[\w-]+)[,)]/g)).map((m) => m[1]);
     expect(referenced.length).toBeGreaterThan(0);
     const missing = referenced.filter((v) => !defined.has(v));
     expect(missing).toEqual([]);
