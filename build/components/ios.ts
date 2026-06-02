@@ -92,6 +92,12 @@ export function emitIosComponent(model: ComponentModel): string {
   const sigParams = model.axes.map((axis) => `${axis}: ${pascal(axis)}`).join(', ');
   const leaves: { keys: string[]; slots: ResolvedSlot[] }[] = [];
   collectLeaves(model.tree, [], leaves);
+  const expectedCount = axisVals.reduce((acc, s) => acc * s.size, 1);
+  if (leaves.length !== expectedCount) {
+    throw new Error(
+      `${model.name}: expected ${expectedCount} leaf combinations (${axisVals.map((s) => s.size).join('×')}), found ${leaves.length} — Swift switch would be non-exhaustive`,
+    );
+  }
   const cases = leaves
     .map(({ keys, slots }) => {
       const pat = keys.map((k) => `.${caseName(k)}`).join(', ');

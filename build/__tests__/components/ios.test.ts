@@ -1,6 +1,8 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { existsSync, readFileSync, rmSync } from 'node:fs';
-import { buildComponentsIos } from '../../components/ios';
+import { buildComponentsIos, emitIosComponent } from '../../components/ios';
+import { resolveComponent, buildValidPaths } from '../../components/resolve';
+import type { RawComponent } from '../../components/types';
 
 const OUT = 'packages/ios/Sources/DesignTokens/Components/Button.swift';
 
@@ -47,5 +49,26 @@ describe('buildComponentsIos → Button.swift', () => {
 
   it('matches the committed golden snapshot', async () => {
     await expect(src).toMatchFileSnapshot('../golden/components/Button.swift');
+  });
+});
+
+describe('emitIosComponent — exhaustiveness guard', () => {
+  const valid = buildValidPaths();
+  it('throws when a (variant, size, state) combination is missing', () => {
+    // Primary has both Small and Medium, Secondary only has Small — so the
+    // axis grid is 2×2×1 = 4 but only 3 leaves exist.  The guard must catch
+    // this before emitting the Swift switch.
+    const leaf = { background: 'primary/default', paddingX: 'padding/16', paddingY: 'padding/8', gap: 'margin/6', radius: 'radius/4', fontSize: 'Label/M/font-size', lineHeight: 'Label/M/line-height', letterSpacing: 'Label/M/letter-spacing' };
+    const raw: RawComponent = {
+      Button: {
+        Primary:   { Small: { Default: leaf }, Medium: { Default: leaf } },
+        Secondary: { Small: { Default: leaf } },
+        // Secondary/Medium is intentionally absent — ragged grid triggers guard
+      },
+    } as RawComponent;
+    const model = resolveComponent(raw, valid);
+    expect(() => emitIosComponent(model)).toThrow(
+      /Button: expected \d+ leaf combinations.*Swift switch would be non-exhaustive/,
+    );
   });
 });
